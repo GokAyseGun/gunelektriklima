@@ -306,7 +306,8 @@ def ic_baglanti(baslik, baglantilar):
 # ── Laminat parke: görseller (WebP, 3 boy; 5 sitede aynı dosyalar) ─────────
 PK_GORSEL = {  # ad: (oran, gerçek genişlikler)
     "salon": (16 / 9, (480, 960, 1440)), "kartela": (3 / 2, (480, 960, 1440)), "montaj": (3 / 2, (480, 960, 1279)),
-    "silte": (3 / 2, (480, 960, 1440)), "ic-mekan": (3 / 2, (480, 960, 1440)), "paneller": (3 / 2, (480, 960, 1440)),
+    "silte": (3 / 2, (480, 960, 1440)), "paneller": (3 / 2, (480, 960, 1440)), "supurgelik": (3 / 2, (480, 960, 1170)),
+    "kartela2": (3 / 2, (480, 960, 1440)), "mimari": (3 / 2, (480, 960, 1440)), "aydinlik": (3 / 2, (480, 960, 1440)), "koyu": (3 / 2, (480, 960, 1440)),
 }
 
 
@@ -324,8 +325,9 @@ PK_FIYAT_BTN = ('<a href="%s" class="pk-fiyat-btn%%s"><svg viewBox="0 0 24 24" f
                 'stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>') % D.PARKE_FIYAT_URL
 PK_KREDI = ('<p class="pk-kredi">Görseller: kurulum fotoğrafı <a href="https://commons.wikimedia.org/wiki/File:CLASSEN_Verlegung_Laminat.jpg" target="_blank" rel="noopener">Raphael Mecke / CLASSEN Group</a>, '
             '<a href="https://creativecommons.org/licenses/by/4.0/deed.tr" target="_blank" rel="noopener">CC BY 4.0</a> (kırpılıp renk düzeltildi) · '
-            'iç mekân ve şilte görselleri: Designed by <a href="https://www.magnific.com" target="_blank" rel="noopener">Magnific</a> · '
-            'salon, kartela ve parke görselleri: <a href="https://www.vecteezy.com" target="_blank" rel="noopener">Vecteezy</a></p>')
+            'şilte görseli: Designed by <a href="https://www.magnific.com" target="_blank" rel="noopener">Magnific</a> · '
+            'salon, kartela ve parke görselleri: <a href="https://www.vecteezy.com" target="_blank" rel="noopener">Vecteezy</a> · '
+            'diğer görseller: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></p>')
 PK_CSS = kucult("""
 .pk-fiyat-btn{display:inline-flex;align-items:center;gap:10px;padding:1rem 1.6rem;border-radius:12px;background:linear-gradient(135deg,#D97706,#B45309);color:#fff !important;font:800 1.02rem/1 var(--fd,'Barlow Condensed',system-ui,sans-serif);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;box-shadow:0 10px 26px rgba(180,83,9,.32);transition:transform .2s,box-shadow .25s}
 .pk-fiyat-btn svg{width:18px;height:18px;flex:none}
@@ -378,9 +380,9 @@ def pk_galeri(sec_cls="section"):
     return ('<section class="%s"><div class="sec-tag cy navy">Bitmiş İşten İlham</div><h2 class="sec-h2">Evinize Yakışan Zemin</h2>'
             '<p class="sec-desc">Doğru zemin evin bütün havasını değiştirir. Keşifte odanın aldığı ışığı, genişliğini ve yüksekliğini, mobilyalarınızı ve duvar renklerinizi '
             'birlikte değerlendiriyoruz; küçük odayı ferahlatan açık tonları, geniş salona sıcaklık katan desenleri ve en doğru döşeme yönünü sizinle birlikte seçiyoruz.</p>'
-            '<div class="pk-gal"><figure>%s<figcaption>Açık tonlu laminat, modern salon</figcaption></figure><figure>%s<figcaption>Döşemeye hazır paneller</figcaption></figure></div></section>') % (
-        sec_cls, pk_resim("ic-mekan", "Açık tonlu laminat parke döşenmiş modern salon", "(min-width:760px) 55vw, 100vw"),
-        pk_resim("paneller", "Döşeme sırasında üst üste duran laminat parke panelleri", "(min-width:760px) 45vw, 100vw"))
+            '<div class="pk-gal"><figure>%s<figcaption>Aydınlık salon, sıcak tonlu laminat</figcaption></figure><figure>%s<figcaption>Koyu tonlu laminat, doğal dokular</figcaption></figure></div></section>') % (
+        sec_cls, pk_resim("aydinlik", "Sıcak tonlu laminat parke döşenmiş aydınlık ve geniş salon", "(min-width:760px) 55vw, 100vw"),
+        pk_resim("koyu", "Koyu tonlu laminat parke döşenmiş, deri koltuklu oturma odası", "(min-width:760px) 45vw, 100vw"))
 
 
 def pk_kartela_bolum(sec_cls="section"):
