@@ -376,6 +376,18 @@ PK_CSS = kucult("""
 """)
 
 
+# Mobilde hero ilk ekranı doldurur: başlık büyür ama düğmeler ekranın içinde kalır; görsel ekranın hemen altından başlar
+PK_HERO_JS = """<script>(function(){if(!matchMedia('(max-width:1099px)').matches)return;
+var h=document.querySelector('#s-hero .hero-h1'),sub=document.querySelector('#s-hero .hero-sub'),f=document.querySelector('#s-hero .pk-hero'),b=f&&f.previousElementSibling,w=-1;
+if(!h||!f||!b)return;function alt(el){var y=el.offsetHeight,e=el;while(e){y+=e.offsetTop;e=e.offsetParent;}return y;}
+function ayarla(zorla){if(!zorla&&innerWidth===w)return;w=innerWidth;var vh=innerHeight,fs=Math.min(Math.max(innerWidth*.118,40),62);
+h.style.marginBottom='';if(sub)sub.style.marginBottom='';h.style.fontSize=fs+'px';
+while(alt(b)>vh-14&&fs>36){fs-=2;h.style.fontSize=fs+'px';}
+var art=vh-28-alt(b);if(art>0&&sub){h.style.marginBottom=(19+Math.min(art*.35,60))+'px';sub.style.marginBottom=(32+Math.min(art*.45,80))+'px';}
+f.style.marginTop=Math.max(26,vh-alt(b)+18)+'px';}
+ayarla(1);addEventListener('resize',function(){ayarla()});addEventListener('load',function(){ayarla(1)});if(document.fonts)document.fonts.ready.then(function(){ayarla(1)});})();</script>"""
+
+
 def pk_galeri(sec_cls="section"):
     return ('<section class="%s"><div class="sec-tag cy navy">Bitmiş İşten İlham</div><h2 class="sec-h2">Evinize Yakışan Zemin</h2>'
             '<p class="sec-desc">Doğru zemin evin bütün havasını değiştirir. Keşifte odanın aldığı ışığı, genişliğini ve yüksekliğini, mobilyalarınızı ve duvar renklerinizi '
@@ -620,7 +632,7 @@ for k, B in BV.BRANS.items():
         "{{B_FIYAT}}": ('<div class="pk-fiyat-kutu"><p>Laminat parke, söküm, süpürgelik, şilte ve ek işlerin güncel fiyatlarını Fiyat Listeleri sayfamızda bulabilirsiniz. '
                         'Net tutar metrekare, ürün ve zemine göre ücretsiz keşifte kesinleşir.</p>%s</div>' % (PK_FIYAT_BTN % " buyuk")) if pk else fiyat_html(B["fiyatlar"]),
         "{{B_HERO_BTN}}": (PK_FIYAT_BTN % " px" ).replace('class="pk-fiyat-btn px"', 'class="pk-fiyat-btn px" data-px-y="0" data-speed-exit="0.5" data-exit-x="0"') if pk else "",
-        "{{B_HERO_GORSEL}}": '<figure class="pk-hero">%s</figure>' % pk_resim("salon", "Laminat parke döşenmiş aydınlık salon", "(min-width:1100px) 40vw, 100vw", eager=True) if pk else "",
+        "{{B_HERO_GORSEL}}": ('<figure class="pk-hero">%s</figure>' % pk_resim("salon", "Laminat parke döşenmiş aydınlık salon", "(min-width:1100px) 40vw, 100vw", eager=True) + PK_HERO_JS) if pk else "",
         "{{B_EK_BOLUM}}": pk_kartela_bolum("section pk-ust") if pk else "",
         "{{B_GALERI}}": pk_galeri() if pk else "",
         "{{B_KREDI}}": PK_KREDI if pk else "",
