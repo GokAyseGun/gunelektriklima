@@ -435,7 +435,7 @@ SSS["parke"] = [
     ("Zemin düzeltme (şap, tesviye) yapıyor musunuz?", "Zemin düzeltme (şap, tesviye) hizmetimiz yoktur. Laminat parke düz, kuru ve sağlam bir zemine döşenir; zeminin parkeye uygunluğunu keşif sonunda size bildiriyoruz."),
     ("Renk ve model seçiminde yardımcı oluyor musunuz?", "Evet. Keşifte odanın ışığını, genişliğini ve yüksekliğini, mobilyalarınızı ve duvar renklerinizi birlikte değerlendirir; mekâna en çok yakışacak renk, desen ve döşeme yönünü önererek mimari destek sağlarız."),
     ("Sadece süpürgelik taktırabilir miyim?", "Evet. MDF, PVC, lake ve ahşap dahil her çeşit süpürgeliği takıyoruz; parke işi olmadan tek başına süpürgelik işi de alıyoruz."),
-    ("Fiyatı nasıl öğrenebilirim?", "Fiyat Listeleri sayfamıza bakabilir ya da ücretsiz keşif isteyebilirsiniz. Şilte, eşik profili ve atık taşıma gibi ek işler ayrıca fiyatlandırılır; teklifte kalem kalem yazarız."),
+    ("Fiyatı nasıl öğrenebilirim?", "Fiyat Hesapla sayfamızda ölçünüzü ve istediğiniz hizmetleri girerek net fiyatı hemen görebilir ya da ücretsiz keşif isteyebilirsiniz. Şilte, eşik profili ve atık taşıma gibi ek işler ayrıca fiyatlandırılır; teklifte kalem kalem yazarız."),
     "sure", "garanti", "kesif", "mahalle",
 ]
 DOSYA["parke"] = "%s-laminat-parke.html"

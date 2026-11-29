@@ -300,7 +300,7 @@ BRANS = {
         "acil_desc": "Taşınmadan önce mi yetişmesi gerekiyor? Sezon açılmadan odalar mı yenilenecek? Keşif için Dalyan ve Ortaca'ya 1 saat, Dalaman ve Köyceğiz'e 2 saat içinde geliyoruz.",
         "acil": "<strong>Parke mi döşetmek istiyorsunuz?</strong> Ücretsiz keşif için arayın: Dalyan ve Ortaca'ya 1 saat, Dalaman ve Köyceğiz'e 2 saat içinde geliyoruz.",
         "form": ["Laminat Parke Montajı", "Eski Zemin Söküm", "Süpürgelik", "Şilte / Ek İşler", "Kartelayla Ürün Seçimi"],
-        "fiyat_h2": "Fiyat Listeleri", "fiyatlar": [],
+        "fiyat_h2": "Fiyatınızı Hesaplayın", "fiyatlar": [],
         "detay": [
             ("mg", "Laminat Parke — Detaylı Liste",
              "<p><strong>Ortaca laminat parke</strong>, <strong>Dalyan parke montajı</strong>, <strong>Dalaman parke ustası</strong> ve <strong>Köyceğiz süpürgelik montajı</strong> için arayabilirsiniz.</p>"

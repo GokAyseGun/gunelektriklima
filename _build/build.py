@@ -234,7 +234,7 @@ def cta(wa_metin):
 
 
 def kahraman(rozet, h1a, h1b, ozet, wa_metin, ek="", pk=False):
-    if pk:  # parke: 2-1-1 düğme dizilimi (arama + WhatsApp / Fiyat Listeleri / Gün Teknik)
+    if pk:  # parke: 2-1-1 düğme dizilimi (arama + WhatsApp / Fiyat Hesapla / Gün Teknik)
         dugme = ('<div class="pk-btns pk-r gt-r"><a href="%s" class="btn-wa" target="_blank" rel="noopener">%s WhatsApp</a><a href="tel:%s" class="btn-tel">%s %s</a>%s%s</div>' % (
             wa_href(wa_metin), IKON_WA, F["tel"], IKON_TEL, "Bizi Arayın", PK_FIYAT_BTN % "", gt_buton()))
         return """<section class="hero">
@@ -329,7 +329,7 @@ def pk_resim(ad, alt, sizes, eager=False, cls=""):
 
 
 PK_FIYAT_BTN = ('<a href="%s" class="pk-fiyat-btn%%s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">'
-                '<path d="M9 7h11M9 12h11M9 17h11M4 7h.01M4 12h.01M4 17h.01"/></svg>Fiyat Listeleri<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+                '<rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h3.5"/></svg>Fiyat Hesapla<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
                 'stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>') % D.PARKE_FIYAT_URL
 PK_KREDI = ('<p class="pk-kredi">Görseller: kurulum fotoğrafı <a href="https://commons.wikimedia.org/wiki/File:CLASSEN_Verlegung_Laminat.jpg" target="_blank" rel="noopener">Raphael Mecke / CLASSEN Group</a>, '
             '<a href="https://creativecommons.org/licenses/by/4.0/deed.tr" target="_blank" rel="noopener">CC BY 4.0</a> (kırpılıp renk düzeltildi) · '
@@ -384,6 +384,14 @@ PK_CSS = kucult("""
 .pk-ikili img{display:block;width:100%;height:100%;object-fit:cover}
 .pk-kredi{margin:0;padding:18px 5% 24px;text-align:center;font-size:.72rem;line-height:1.6;color:#64748B}
 .pk-kredi a{color:inherit;text-decoration:underline}
+.pk-renk{padding:30px 5% 0;position:relative;z-index:2}
+.pk-renk-i{max-width:1100px;margin:0 auto;display:flex;gap:18px;align-items:flex-start;padding:22px 22px;border-radius:16px;background:linear-gradient(135deg,#FFF6E8,#FFFBF4);border:1px solid rgba(217,119,6,.28);box-shadow:0 10px 30px rgba(180,83,9,.08)}
+.pk-renk-ik{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#D97706,#B45309);color:#fff;box-shadow:0 8px 20px rgba(180,83,9,.3)}
+.pk-renk-ik svg{width:28px;height:28px}
+.pk-renk-t{font:700 .7rem/1 'Inter',system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#B45309;margin-bottom:6px}
+.pk-renk h2{margin:0 0 6px;font:800 clamp(1.35rem,3.4vw,1.85rem)/1.1 var(--fd,'Barlow Condensed',system-ui,sans-serif);color:#0F1E3C}
+.pk-renk p{margin:0;color:#475569;font-size:.95rem;line-height:1.6;max-width:760px}
+@media(max-width:520px){.pk-renk-i{flex-direction:column;gap:12px;padding:18px}.pk-renk-ik{width:44px;height:44px}}
 .pk-fiyat-kutu{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:28px;border-radius:16px;background:#FFF8EE;border:1px solid rgba(217,119,6,.25)}
 .pk-fiyat-kutu p{margin:0;color:#334155;line-height:1.65;max-width:640px}
 """)
@@ -399,6 +407,13 @@ while(alt(b)>vh-14&&fs>36){fs-=2;h.style.fontSize=fs+'px';}
 var art=vh-28-alt(b);if(art>0&&sub){h.style.marginBottom=(19+Math.min(art*.35,60))+'px';sub.style.marginBottom=(32+Math.min(art*.45,80))+'px';}
 f.style.marginTop=Math.max(26,vh-alt(b)+18)+'px';}
 ayarla(1);addEventListener('resize',function(){ayarla()});addEventListener('load',function(){ayarla(1)});if(document.fonts)document.fonts.ready.then(function(){ayarla(1)});})();</script>"""
+
+
+PK_RENK = ('<section class="pk-renk"><div class="pk-renk-i"><span class="pk-renk-ik" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+           '<path d="M12 3a9 9 0 100 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 005-5c0-4-4-7.2-9-7.2z"/>'
+           '<circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg></span>'
+           '<div><div class="pk-renk-t">Ücretsiz Hizmet</div><h2>Odanızda Hangi Renk Nasıl Durur?</h2>'
+           '<p>Odanızın fotoğrafını WhatsApp\'tan gönderin; farklı parke renklerinin odanızda nasıl duracağını sizin için ücretsiz hazırlayalım. Karar vermeden önce görün.</p></div></div></section>')
 
 
 def pk_galeri(sec_cls="section"):
@@ -446,6 +461,7 @@ for tur_k, tur in D.TUR.items():
                      b["ad"], tur["baslik"], tur["ozet"].format(de=b["de"]), wa_m,
                      ek='<figure class="pk-hero">%s</figure>' % pk_resim("salon", "Laminat parke döşenmiş aydınlık salon", "(min-width:900px) 820px, 100vw", eager=True) if pk else "",
                      pk=pk),
+            PK_RENK if pk else "",
             pk_kartela_bolum() if pk else "",
             istatistik(b["sure"], "%s ulaşım" % b["ye"], pk=pk),
             '<section class="section bg2" style="padding-top:48px;"><div class="sec-tag amber">Hizmetlerimiz</div><h2 class="sec-h2">%s %s</h2>%s%s</section>' % (
@@ -642,11 +658,11 @@ for k, B in BV.BRANS.items():
         "{{B_ACIL_DESC}}": B["acil_desc"], "{{B_ACIL}}": B["acil"], "{{B_BOLGE_LINK}}": bolge_link,
         "{{B_FORM_OPT}}": "".join("<option>%s</option>" % e(o) for o in B["form"]),
         "{{B_MARKALAR}}": markalar, "{{B_FIYAT_H2}}": B["fiyat_h2"],
-        "{{B_FIYAT}}": ('<div class="pk-fiyat-kutu"><p>Laminat parke, söküm, süpürgelik, şilte ve ek işlerin güncel fiyatlarını Fiyat Listeleri sayfamızda bulabilirsiniz. '
-                        'Net tutar metrekare, ürün ve zemine göre ücretsiz keşifte kesinleşir.</p>%s</div>' % (PK_FIYAT_BTN % " buyuk")) if pk else fiyat_html(B["fiyatlar"]),
+        "{{B_FIYAT}}": ('<div class="pk-fiyat-kutu"><p>Ölçünüzü ve istediğiniz hizmetleri girin; montaj, söküm, süpürgelik, şilte ve ek işlerin size özel net fiyatını Fiyat Hesapla sayfamızda hemen görün. '
+                        'Teklifinizi tek dokunuşla WhatsApp\'tan bize gönderebilirsiniz.</p>%s</div>' % (PK_FIYAT_BTN % " buyuk")) if pk else fiyat_html(B["fiyatlar"]),
         "{{B_HERO_BTN}}": (PK_FIYAT_BTN % " px" ).replace('class="pk-fiyat-btn px"', 'class="pk-fiyat-btn px" data-px-y="0" data-speed-exit="0.5" data-exit-x="0"') if pk else "",
         "{{B_HERO_GORSEL}}": ('<figure class="pk-hero">%s</figure>' % pk_resim("salon", "Laminat parke döşenmiş aydınlık salon", "(min-width:1100px) 40vw, 100vw", eager=True) + PK_HERO_JS) if pk else "",
-        "{{B_EK_BOLUM}}": pk_kartela_bolum("section pk-ust") if pk else "",
+        "{{B_EK_BOLUM}}": (PK_RENK + pk_kartela_bolum("section pk-ust")) if pk else "",
         "{{B_GALERI}}": pk_galeri() if pk else "",
         "{{B_KREDI}}": PK_KREDI if pk else "",
         "{{B_NAV_TEL}}": '<a href="tel:%s" class="pk-nav-tel" aria-label="Telefonla ara: %s">%s<span>%s</span></a>' % (F["tel"], F["tel_gorunen"], IKON_TEL, F["tel_kisa"]),
@@ -732,18 +748,15 @@ metin_sayfa("404.html", "Sayfa Bulunamadı — %s" % F["ad"], "Aradığınız sa
 <div class="gt-chips" style="margin:1.2rem 0;"><a href="/">Ana Sayfa</a>%s</div>
 %s""" % (brans_linkleri(), cta("Merhaba, bilgi almak istiyorum.")), noindex=True)
 
-metin_sayfa(D.PARKE_FIYAT_URL.lstrip("/"), "Laminat Parke Fiyat Listeleri — %s" % F["ad"],
-            "Laminat parke montajı, söküm, süpürgelik ve şilte fiyatları. Sanal teklif sistemimiz hazırlanıyor; ücretsiz keşif ve teklif için bize ulaşın.",
-            "Laminat Parke Fiyat Listeleri", """
-<p><strong>Sanal teklif sistemimiz hazırlanıyor.</strong> Yakında bu sayfada ölçülerinizi girip renk, marka ve model seçerek laminat parke, söküm, süpürgelik ve şilte için anında fiyat çıkarabileceksiniz.</p>
-<p>O zamana kadar fiyatı en hızlı şekilde ücretsiz keşifle öğrenebilirsiniz: yerinde ölçü alır, zemini kontrol eder, kalem kalem net teklif veririz. Dilerseniz odanın ölçülerini ve fotoğrafını WhatsApp'tan gönderin, yaklaşık fiyatı hemen söyleyelim.</p>
-<h2>Teklifte neler yer alır?</h2>
-<ul><li>Laminat parke montajı (metrekare)</li><li>Eski zemin söküm (metrekare) ve istenirse atık taşıma</li><li>Süpürgelik (metre), parkeyle birlikte ya da tek başına</li><li>Şilte, nem bariyeri, eşik ve geçiş profili, kapı altı kesimi</li><li>Kartelayla seçtiğiniz ürünün temini (isterseniz)</li></ul>
-<p style="color:#64748B;font-size:.85rem;">Zemin düzeltme (şap, tesviye) hizmetimiz yoktur; zeminin parkeye uygunluğunu keşif sonunda size bildiriyoruz. Keşifte ışık, genişlik, yükseklik, mobilya ve duvar renklerini birlikte değerlendirerek renk ve desen seçiminde mimari destek de sağlıyoruz.</p>
-%s
-<div class="gt-chips" style="margin-top:1.4rem;"><a href="/landing/laminat-parke.html">Laminat Parke</a>%s</div>""" % (
-    cta("Merhaba, laminat parke için ücretsiz keşif istiyorum."),
-    "".join('<a href="/landing/%s">%s Laminat Parke</a>' % (D.DOSYA["parke"] % bk, e(D.BOLGE[bk]["ad"])) for bk in BV.BOLGE_SIRA)), noindex=True)
+import fiyat_hesap as FH  # noqa: E402
+_fh_link = '<a href="/landing/laminat-parke.html">Laminat Parke</a>' + "".join(
+    '<a href="/landing/%s">%s Laminat Parke</a>' % (D.DOSYA["parke"] % bk, e(D.BOLGE[bk]["ad"])) for bk in BV.BOLGE_SIRA)
+_fh_yol = D.PARKE_FIYAT_URL.lstrip("/")
+_fh = sayfa(_fh_yol, "Laminat Parke Fiyat Hesapla — %s" % F["ad"],
+            "Laminat parke montajı, söküm, süpürgelik, şilte ve ek işler için size özel net fiyatı hesaplayın, teklifinizi WhatsApp'tan gönderin.",
+            FH.govde(F["wa"], IKON_WA, _fh_link), None, wa_metin="Merhaba, laminat parke fiyatı hakkında bilgi almak istiyorum.", uyari=None, noindex=True)
+_fh = _fh.replace(SITE + "/og-image.jpg", SITE + "/assets/parke/parke-og.jpg").replace("<body data-gt-wa=", '<body data-gt-etiket="Ücretsiz Keşif" data-gt-wa=', 1)
+yaz(_fh_yol, _fh)
 
 # ── Şablondan üretilen sayfalar: ana sayfa, villa, teklif onayı ───────────
 def doldur(s):
