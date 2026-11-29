@@ -343,6 +343,11 @@ PK_CSS = kucult("""
 #s-hero div:has(>.pk-fiyat-btn)>.pk-fiyat-btn,.pk-btns>.pk-fiyat-btn{grid-column:1/-1;order:2;font-size:1.3rem;padding:1.15rem 1rem;letter-spacing:.08em;box-shadow:0 12px 30px rgba(180,83,9,.38),0 0 0 4px rgba(217,119,6,.14)}
 #s-hero div:has(>.pk-fiyat-btn)>.gt-git,#s-hero div:has(>.pk-fiyat-btn)>.bgh{grid-column:span 2;order:3;padding:.7rem .45rem !important;font-size:.76rem !important;line-height:1.25;gap:6px;min-height:46px}
 .pk-btns>.gt-git{grid-column:1/-1;order:3}
+.pk-nav-tel,body .nav-tel{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border-radius:10px;background:linear-gradient(135deg,#1E3A8A,#0F1E3C) !important;border:0 !important;color:#fff !important;font:800 .95rem/1 'Inter',system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;text-decoration:none;box-shadow:0 6px 16px rgba(15,30,60,.25)}
+.pk-nav-tel svg,body .nav-tel svg{width:16px;height:16px;flex:none;stroke:#fff;color:#fff}
+body .nav-tel span{display:inline !important}
+@media(max-width:520px){.pk-nav-tel,body .nav-tel{font-size:.84rem;padding:0 11px;gap:6px;min-height:40px}}
+@media(max-width:380px){.pk-nav-tel svg,body .nav-tel svg{display:none}.pk-nav-tel,body .nav-tel{font-size:.8rem;padding:0 9px}}
 #s-hero div:has(>.pk-fiyat-btn)>.bmg,.pk-btns>.btn-wa{background:linear-gradient(135deg,#25D366,#16A34A) !important;border:0 !important;color:#fff !important;font-weight:700;box-shadow:0 10px 24px rgba(22,163,74,.32)}
 #s-hero div:has(>.pk-fiyat-btn)>.bcy,.pk-btns>.btn-tel{background:linear-gradient(135deg,#1E3A8A,#0F1E3C) !important;border:0 !important;color:#fff !important;font-weight:700;box-shadow:0 10px 24px rgba(15,30,60,.30)}
 #s-hero div:has(>.pk-fiyat-btn)>.bmg svg,#s-hero div:has(>.pk-fiyat-btn)>.bcy svg,.pk-btns>.btn-wa svg,.pk-btns>.btn-tel svg{color:#fff;fill:currentColor}
@@ -641,6 +646,7 @@ for k, B in BV.BRANS.items():
         "{{B_EK_BOLUM}}": pk_kartela_bolum("section pk-ust") if pk else "",
         "{{B_GALERI}}": pk_galeri() if pk else "",
         "{{B_KREDI}}": PK_KREDI if pk else "",
+        "{{B_NAV_TEL}}": ('<a href="tel:%s" class="pk-nav-tel" aria-label="Telefonla ara: %s">%s<span>%s</span></a>' % (F["tel"], F["tel_gorunen"], IKON_TEL, F["tel_kisa"])) if pk else "",
         "{{B_SSS}}": sss_html(sorular), "{{B_DETAY}}": detay_html(detay),
         "{{ALT_BAGLANTI}}": '<div class="gt-ft-links" role="navigation" aria-label="Alt bağlantılar"><a href="/">Ana Sayfa</a>%s<a href="/landing/villa-bakim-paketi.html">Villa Bakım</a><a href="/kvkk.html">KVKK</a><a href="/gizlilik.html">Gizlilik ve Çerezler</a></div>' % brans_linkleri(),
     }
