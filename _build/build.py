@@ -225,7 +225,7 @@ def cta(wa_metin):
         F["tel"], IKON_TEL, F["tel_gorunen"], wa_href(wa_metin), IKON_WA)
 
 
-def kahraman(rozet, h1a, h1b, ozet, wa_metin):
+def kahraman(rozet, h1a, h1b, ozet, wa_metin, ek=""):
     return """<section class="hero">
   %s
   <div class="hero-inner">
@@ -233,9 +233,9 @@ def kahraman(rozet, h1a, h1b, ozet, wa_metin):
     <h1 class="gt-r">%s <em>%s</em></h1>
     <p class="hero-desc">%s</p>
     %s
-    <div class="gt-git-wrap gt-r">%s</div>
+    <div class="gt-git-wrap gt-r">%s</div>%s
   </div>
-</section>""" % (DEVRE, e(rozet), e(h1a), e(h1b), e(ozet), cta(wa_metin), gt_buton())
+</section>""" % (DEVRE, e(rozet), e(h1a), e(h1b), e(ozet), cta(wa_metin), gt_buton(), ek)
 
 
 def istatistik(sure_buyuk, sure_alt):
@@ -280,6 +280,75 @@ def ic_baglanti(baslik, baglantilar):
         e(baslik), "".join('<a href="%s">%s</a>' % (u, e(t)) for t, u in baglantilar))
 
 
+# ── Laminat parke: görseller (WebP, 3 boy; 5 sitede aynı dosyalar) ─────────
+PK_GORSEL = {  # ad: (oran, gerçek genişlikler)
+    "salon": (16 / 9, (480, 960, 1440)), "kartela": (3 / 2, (480, 960, 1440)), "montaj": (3 / 2, (480, 960, 1279)),
+    "silte": (3 / 2, (480, 960, 1440)), "ic-mekan": (3 / 2, (480, 960, 1440)), "paneller": (3 / 2, (480, 960, 1440)),
+}
+
+
+def pk_resim(ad, alt, sizes, eager=False, cls=""):
+    oran, ws = PK_GORSEL[ad]
+    adlar = ("480", "960", "1440")
+    srcset = ", ".join("/assets/parke/%s-%s.webp %dw" % (ad, a, w) for a, w in zip(adlar, ws))
+    return ('<img%s src="/assets/parke/%s-960.webp" srcset="%s" sizes="%s" width="960" height="%d" alt="%s" decoding="async"%s/>' % (
+        ' class="%s"' % cls if cls else "", ad, srcset, sizes, round(960 / oran), e(alt),
+        ' fetchpriority="high"' if eager else ' loading="lazy"'))
+
+
+PK_FIYAT_BTN = ('<a href="%s" class="pk-fiyat-btn%%s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">'
+                '<path d="M9 7h11M9 12h11M9 17h11M4 7h.01M4 12h.01M4 17h.01"/></svg>Fiyat Listeleri<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+                'stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>') % D.PARKE_FIYAT_URL
+PK_KREDI = ('<p class="pk-kredi">Görseller: kurulum fotoğrafı <a href="https://commons.wikimedia.org/wiki/File:CLASSEN_Verlegung_Laminat.jpg" target="_blank" rel="noopener">Raphael Mecke / CLASSEN Group</a>, '
+            '<a href="https://creativecommons.org/licenses/by/4.0/deed.tr" target="_blank" rel="noopener">CC BY 4.0</a> (kırpılıp renk düzeltildi) · '
+            'iç mekân ve şilte görselleri: Designed by <a href="https://www.magnific.com" target="_blank" rel="noopener">Magnific</a> · '
+            'salon, kartela ve parke görselleri: <a href="https://www.vecteezy.com" target="_blank" rel="noopener">Vecteezy</a></p>')
+PK_CSS = kucult("""
+.pk-fiyat-btn{display:inline-flex;align-items:center;gap:10px;padding:1rem 1.6rem;border-radius:12px;background:linear-gradient(135deg,#D97706,#B45309);color:#fff !important;font:800 1.02rem/1 var(--fd,'Barlow Condensed',system-ui,sans-serif);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;box-shadow:0 10px 26px rgba(180,83,9,.32);transition:transform .2s,box-shadow .25s}
+.pk-fiyat-btn svg{width:18px;height:18px;flex:none}
+.pk-fiyat-btn:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(180,83,9,.42)}
+.pk-fiyat-btn.buyuk{font-size:1.25rem;padding:1.2rem 2.1rem}
+.pk-hero{margin:26px 0 0;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(15,30,60,.18);aspect-ratio:16/9;background:#E7DCCB}
+.pk-hero img,.pk-foto img,.pk-gal img,.svc-foto img{display:block;width:100%;height:100%;object-fit:cover}
+@media(min-width:1100px){#s-hero .pk-hero{position:absolute;right:0;top:50%;width:40%;margin:0;transform:translateY(-50%)}
+#s-hero:has(.pk-hero) .hero-h1{font-size:clamp(2.3rem,5.2vw,4.6rem);max-width:57%}#s-hero:has(.pk-hero) .hero-sub{max-width:52%}}
+.pk-kartela{display:grid;gap:28px;align-items:center}
+@media(min-width:900px){.pk-kartela{grid-template-columns:1fr 1.1fr;gap:56px}}
+.pk-foto{border-radius:16px;overflow:hidden;aspect-ratio:3/2;box-shadow:0 18px 44px rgba(15,30,60,.16);background:#E7DCCB}
+.pk-madde{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:10px}
+.pk-madde li{display:flex;gap:10px;align-items:flex-start;color:#334155;font-size:.95rem;line-height:1.55}
+.pk-madde li::before{content:'';flex:none;width:8px;height:8px;margin-top:.5em;border-radius:50%;background:#D97706;box-shadow:0 0 0 4px rgba(217,119,6,.15)}
+.pk-gal{display:grid;gap:18px;margin-top:28px}
+@media(min-width:760px){.pk-gal{grid-template-columns:1.25fr 1fr}}
+.pk-gal figure{margin:0;border-radius:14px;overflow:hidden;position:relative;aspect-ratio:3/2;background:#E7DCCB}
+@media(min-width:760px){.pk-gal figure{aspect-ratio:auto;height:clamp(280px,30vw,440px)}}
+.pk-gal figcaption{position:absolute;left:12px;bottom:12px;padding:6px 11px;border-radius:8px;background:rgba(12,22,16,.72);color:#F8FAFC;font-size:.74rem;letter-spacing:.04em}
+.svc-foto{margin:-4px 0 18px;border-radius:10px;overflow:hidden;aspect-ratio:3/2;position:relative;z-index:1;background:#E7DCCB}
+.svc-foto.cizim{display:flex;align-items:center;justify-content:center;background-color:#FBF4E8;background-image:linear-gradient(rgba(15,30,60,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(15,30,60,.06) 1px,transparent 1px);background-size:22px 22px;border:1px solid rgba(217,119,6,.18)}
+.svc-foto.cizim.cy{background-color:#F1F4FA;border-color:rgba(15,30,60,.14)}
+.svc-foto.cizim svg{width:34%;height:auto;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 6px 14px rgba(217,119,6,.18))}
+.svc-foto.cizim svg.sahne{width:72%}
+.pk-ikili{display:grid;gap:16px;margin-top:22px}
+@media(min-width:700px){.pk-ikili{grid-template-columns:1fr 1fr}}
+.pk-ikili figure{margin:0;border-radius:14px;overflow:hidden;aspect-ratio:3/2;background:#E7DCCB}
+.pk-ikili img{display:block;width:100%;height:100%;object-fit:cover}
+.pk-kredi{margin:0;padding:18px 5% 24px;text-align:center;font-size:.72rem;line-height:1.6;color:#64748B}
+.pk-kredi a{color:inherit;text-decoration:underline}
+.pk-fiyat-kutu{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:28px;border-radius:16px;background:#FFF8EE;border:1px solid rgba(217,119,6,.25)}
+.pk-fiyat-kutu p{margin:0;color:#334155;line-height:1.65;max-width:640px}
+""")
+
+
+def pk_kartela_bolum(sec_cls="section"):
+    return """<section class="%s"><div class="pk-kartela">
+  <div><div class="sec-tag mg amber">Kartela ve Ürün</div><h2 class="sec-h2">Kartelalardan Seçin,<br>Ürünü Biz Getirelim</h2>
+  <p class="sec-desc">Renk ve modeli evinizde, kendi ışığınızda seçersiniz. Seçtiğiniz parkeyi mağazadan alıp getirir, söküm ve şilteden süpürgeliğe kadar bütün işi tek ekiple bitiririz. İsterseniz kendi aldığınız ürünü de döşeriz.</p>
+  <ul class="pk-madde"><li>Ücretsiz keşif: yerinde ölçü, zemin kontrolü ve net teklif</li><li>Söküm, şilte, eşik profili ve atık taşıma kalem kalem yazılır</li><li>Parke işi olmadan tek başına süpürgelik işi de alıyoruz</li></ul>
+  %s</div>
+  <div class="pk-foto">%s</div>
+</div></section>""" % (sec_cls, PK_FIYAT_BTN % " buyuk", pk_resim("kartela", "Elde tutulan laminat parke kartelası: farklı renk ve desen örnekleri", "(min-width:900px) 52vw, 100vw"))
+
+
 URETILEN = []  # (yol, en_yol, oncelik)
 
 # ── Şehir sayfaları ───────────────────────────────────────────────────────
@@ -295,15 +364,23 @@ for tur_k, tur in D.TUR.items():
         else:
             title = "%s | %s — %s" % (ad, tur["title_ek"], F["ad"])
         desc = tur["ozet"].format(de=b["de"]) + " %s %s içinde." % (b["ye"], b["sure"])
-        wa_m = "Merhaba, %s için bilgi almak istiyorum." % ad
+        wa_m = tur["wa"].format(ad=b["ad"]) if tur.get("wa") else "Merhaba, %s için bilgi almak istiyorum." % ad
+        pk = tur_k == "parke"
         sorular = sss_coz(D.SSS[tur_k], b_k)
         baglar = [("%s %s" % (b["ad"], D.TUR[t]["baslik"]), "/landing/" + DOSYA[t] % b_k) for t in D.TUR if t != tur_k]
         baglar += [("%s %s" % (x["ad"], tur["baslik"]), "/landing/" + DOSYA[tur_k] % k) for k, x in D.BOLGE.items() if k != b_k]
         baglar += [("Tüm Bölgeler: %s" % D.GENEL_AD[tur_k], "/landing/" + GENEL[tur_k]), ("Gün Teknik Ana Sayfa", "/")]
         govde = "\n".join([
-            kahraman("7/24 · %s %s içinde" % (b["ye"], b["sure"]), b["ad"], tur["baslik"], tur["ozet"].format(de=b["de"]), wa_m),
+            kahraman(tur["rozet"].format(ye=b["ye"], sure=b["sure"]) if tur.get("rozet") else "7/24 · %s %s içinde" % (b["ye"], b["sure"]),
+                     b["ad"], tur["baslik"], tur["ozet"].format(de=b["de"]), wa_m,
+                     ek=(PK_FIYAT_BTN % "" + '<figure class="pk-hero">%s</figure>' % pk_resim("salon", "Laminat parke döşenmiş aydınlık salon", "(min-width:900px) 820px, 100vw", eager=True)) if pk else ""),
             istatistik(b["sure"], "%s ulaşım" % b["ye"]),
-            '<section class="section bg2" style="padding-top:48px;"><div class="sec-tag amber">Hizmetlerimiz</div><h2 class="sec-h2">%s %s</h2>%s</section>' % (e(b["de"]), e(tur["h2"]), kart_html(tur["kartlar"])),
+            '<section class="section bg2" style="padding-top:48px;"><div class="sec-tag amber">Hizmetlerimiz</div><h2 class="sec-h2">%s %s</h2>%s%s</section>' % (
+                e(b["de"]), e(tur["h2"]), kart_html(tur["kartlar"]),
+                ('<div class="pk-ikili"><figure>%s</figure><figure>%s</figure></div>' % (
+                    pk_resim("montaj", "Usta laminat parke panellerini kilitleyerek döşüyor", "(min-width:700px) 46vw, 100vw"),
+                    pk_resim("silte", "Yeşil şilte üzerine döşenen gri laminat parke", "(min-width:700px) 46vw, 100vw"))) if pk else ""),
+            pk_kartela_bolum() if pk else
             '<section class="section"><div class="sec-tag navy">Fiyatlar</div><h2 class="sec-h2">%s</h2>%s</section>' % (
                 "Güncel Klima Fiyatları" if tur_k == "klima" else "Keşif ve Fiyat", fiyat_html(tur["fiyatlar"])),
             """<section class="section bg2"><div class="sec-tag amber">%s</div><h2 class="sec-h2">%s %s</h2>
@@ -321,6 +398,7 @@ for tur_k, tur in D.TUR.items():
             '<section class="section%s"><div class="sec-tag amber">Sık Sorulanlar</div><h2 class="sec-h2">%s Hakkında Sorular</h2>%s</section>' % (" bg2" if tur_k == "klima" else "", e(ad), sss_html(sorular)),
             ic_baglanti("Diğer Bölgeler ve Hizmetler", baglar),
             son_cta("%s Hemen Ulaşın" % b["de"], "%s %s içinde yanınızdayız. Arayın ya da WhatsApp'tan fotoğraf gönderin." % (b["ye"], b["sure"]), wa_m),
+            ("<style>%s</style>%s" % (PK_CSS, PK_KREDI)) if pk else "",
         ])
         hizmet = {"@type": "Service", "name": ad, "serviceType": tur["hizmet_adi"], "provider": {"@id": SITE + "/#isletme"},
                   "areaServed": {"@type": "City", "name": b["ad"]}, "url": SITE + "/" + yol}
@@ -332,7 +410,10 @@ for tur_k, tur in D.TUR.items():
                      {"@type": "ListItem", "position": 2, "name": D.GENEL_AD[tur_k], "item": SITE + "/landing/" + GENEL[tur_k]},
                      {"@type": "ListItem", "position": 3, "name": ad, "item": SITE + "/" + yol}]}]
         en_var = os.path.exists(os.path.join(KOK, en))
-        yaz(yol, sayfa(yol, title, desc, govde, graph, en=en if en_var else None, wa_metin=wa_m, uyari=tur.get("uyari", tur_k)))
+        html_ = sayfa(yol, title, desc, govde, graph, en=en if en_var else None, wa_metin=wa_m, uyari=tur.get("uyari", tur_k))
+        if pk:
+            html_ = html_.replace(SITE + "/og-image.jpg", SITE + "/assets/parke/parke-og.jpg")
+        yaz(yol, html_)
         URETILEN.append((yol, en if en_var else None, "0.8"))
 
 # ── Branş genel siteleri (eski ana sayfanın tek branşlı hâli) ─────────────
@@ -345,7 +426,7 @@ def ikon(ad, renk=None, kalin="1.5"):
 
 
 PANEL = """    <div class="svc-panel %(r)s px" data-from="bottom" data-speed="1.0" data-delay="%(d)s" role="button" tabindex="0" aria-expanded="false">
-      <div class="svc-preview" aria-hidden="true">%(ikp)s</div>
+      <div class="svc-preview" aria-hidden="true">%(ikp)s</div>%(foto)s
       <div class="svc-num %(r)s">%(no)s</div>
       <div class="svc-icon %(r)s">%(ik)s</div>
       <h3 class="svc-h3">%(bas)s</h3>
@@ -355,12 +436,34 @@ PANEL = """    <div class="svc-panel %(r)s px" data-from="bottom" data-speed="1.
     </div>"""
 
 
+CIZIM = {  # söküm ve süpürgelik için küçük sahne çizimleri (fotoğraf yerine)
+    "pry": '<svg class="sahne" viewBox="0 0 120 80" fill="none" stroke-linecap="round" stroke-linejoin="round">'
+           '<path d="M6 62h108" stroke="#0F1E3C" stroke-width="1.6"/><path d="M6 62v7h30v-7M36 62v7h30v-7M66 62v7" stroke="#0F1E3C" stroke-width="1.3" opacity=".5"/>'
+           '<path d="M68 61l36-15 2.4 5.6-36 15z" stroke="#D97706" stroke-width="1.6" fill="rgba(217,119,6,.10)"/>'
+           '<path d="M56 71L95 32a6.5 6.5 0 019.2 9.2" stroke="#0F1E3C" stroke-width="2.4"/>'
+           '<circle cx="78" cy="66" r="1" fill="#D97706"/><circle cx="84" cy="68" r=".8" fill="#D97706"/><circle cx="73" cy="70" r=".7" fill="#D97706"/></svg>',
+    "skirting": '<svg class="sahne" viewBox="0 0 120 80" fill="none" stroke-linecap="round" stroke-linejoin="round">'
+                '<path d="M22 4v58" stroke="#0F1E3C" stroke-width="1.6"/><path d="M22 62h92M12 72h102" stroke="#0F1E3C" stroke-width="1.3"/>'
+                '<path d="M46 62l-4 10M76 62l-4 10M104 62l-3 10" stroke="#0F1E3C" stroke-width="1.1" opacity=".5"/>'
+                '<path d="M22 62h80V51.5c0-2-1.6-3.5-3.5-3.5H22" stroke="#D97706" stroke-width="1.6" fill="rgba(217,119,6,.10)"/>'
+                '<path d="M22 54.5h80" stroke="#D97706" stroke-width="1" opacity=".6"/><circle cx="40" cy="57" r="1" fill="#D97706"/><circle cx="84" cy="57" r="1" fill="#D97706"/></svg>',
+}
+
+
 def paneller_html(liste):
     c = []
-    for i, (ik, bas, kisa, uzun) in enumerate(liste):
+    fotolu = any(len(x) > 4 for x in liste)
+    for i, p_ in enumerate(liste):
+        ik, bas, kisa, uzun = p_[:4]
         r = "mg" if i % 4 in (0, 3) else "cy"
+        if len(p_) > 4:
+            foto = '\n      <div class="svc-foto">%s</div>' % pk_resim(p_[4], bas.replace("&amp;", "ve"), "(min-width:900px) 30vw, 100vw")
+        elif fotolu:  # fotoğrafı olmayan panellere sitenin çizgi tarzında çizim
+            foto = '\n      <div class="svc-foto cizim %s" aria-hidden="true">%s</div>' % (r, CIZIM.get(ik) or ikon(ik, IKON_RENK[r], "0.9"))
+        else:
+            foto = ""
         c.append(PANEL % dict(r=r, d=(i % 4) * 60, ikp=ikon(ik, kalin="0.8"), no="%02d" % (i + 1), ik=ikon(ik, IKON_RENK[r]),
-                              bas=bas, kisa=kisa, uzun=uzun))
+                              bas=bas, kisa=kisa, uzun=uzun, foto=foto))
     return "\n".join(c)
 
 
@@ -439,6 +542,7 @@ for k, B in BV.BRANS.items():
     kanonik = SITE + "/" + yol
     tur = D.TUR[k]
     ad_genel = D.GENEL_AD[k]
+    pk = k == "parke"
     sorular = sss_coz(D.SSS[k]) + sss_coz(["sure_genel", "saat"])
     wa_m = B["wa"]
     en = B["en"]
@@ -474,14 +578,25 @@ for k, B in BV.BRANS.items():
                  {"@type": "ListItem", "position": 2, "name": ad_genel, "item": kanonik}]}]
     degis = {
         "{{B_TITLE}}": e(B["title"]), "{{B_DESC}}": e(B["desc"]), "{{B_KANONIK}}": kanonik, "{{B_HREFLANG}}": hreflang,
-        "{{B_LD}}": ld(graph), "{{B_CSS}}": GT_CSS,
+        "{{B_LD}}": ld(graph), "{{B_CSS}}": GT_CSS + (PK_CSS if pk else ""),
         "{{B_WA}}": e(wa_m), "{{B_WA_HREF}}": wa_href(wa_m), "{{B_DIL}}": dil, "{{B_LS}}": ls, "{{B_H1}}": h1, "{{B_SUB}}": B["sub"],
         "{{B_GT_BTN}}": gt_buton(" rip px", ' data-px-y="0" data-speed-exit="0.45" data-exit-x="18"'),
         "{{B_UYARI}}": D.UYARI[B["uyari"]], "{{B_SVC_H2}}": B["svc_h2"], "{{B_SVC_DESC}}": B["svc_desc"],
         "{{B_PANELLER}}": paneller_html(B["paneller"]), "{{B_NEDEN}}": neden_brans_html(B["neden"]),
         "{{B_ACIL_DESC}}": B["acil_desc"], "{{B_ACIL}}": B["acil"], "{{B_BOLGE_LINK}}": bolge_link,
         "{{B_FORM_OPT}}": "".join("<option>%s</option>" % e(o) for o in B["form"]),
-        "{{B_MARKALAR}}": markalar, "{{B_FIYAT_H2}}": B["fiyat_h2"], "{{B_FIYAT}}": fiyat_html(B["fiyatlar"]),
+        "{{B_MARKALAR}}": markalar, "{{B_FIYAT_H2}}": B["fiyat_h2"],
+        "{{B_FIYAT}}": ('<div class="pk-fiyat-kutu"><p>Laminat parke, söküm, süpürgelik, şilte ve ek işlerin güncel fiyatlarını Fiyat Listeleri sayfamızda bulabilirsiniz. '
+                        'Net tutar metrekare, ürün ve zemine göre ücretsiz keşifte kesinleşir.</p>%s</div>' % (PK_FIYAT_BTN % " buyuk")) if pk else fiyat_html(B["fiyatlar"]),
+        "{{B_HERO_BTN}}": (PK_FIYAT_BTN % " px" ).replace('class="pk-fiyat-btn px"', 'class="pk-fiyat-btn px" data-px-y="0" data-speed-exit="0.5" data-exit-x="0"') if pk else "",
+        "{{B_HERO_GORSEL}}": '<figure class="pk-hero">%s</figure>' % pk_resim("salon", "Laminat parke döşenmiş aydınlık salon", "(min-width:1100px) 40vw, 100vw", eager=True) if pk else "",
+        "{{B_EK_BOLUM}}": pk_kartela_bolum("section bg2") if pk else "",
+        "{{B_GALERI}}": ('<section class="section"><div class="sec-tag cy">Bitmiş İşten İlham</div><h2 class="sec-h2">Evinize Yakışan Zemin</h2>'
+                         '<p class="sec-desc">Açık meşeden koyu cevize, geniş salondan küçük odaya: doğru renk ve desenle zemin evin bütün havasını değiştirir.</p>'
+                         '<div class="pk-gal"><figure>%s<figcaption>Açık tonlu laminat, modern salon</figcaption></figure><figure>%s<figcaption>Döşemeye hazır paneller</figcaption></figure></div></section>') % (
+                            pk_resim("ic-mekan", "Açık tonlu laminat parke döşenmiş modern salon", "(min-width:760px) 55vw, 100vw"),
+                            pk_resim("paneller", "Döşeme sırasında üst üste duran laminat parke panelleri", "(min-width:760px) 45vw, 100vw")) if pk else "",
+        "{{B_KREDI}}": PK_KREDI if pk else "",
         "{{B_SSS}}": sss_html(sorular), "{{B_DETAY}}": detay_html(detay),
         "{{ALT_BAGLANTI}}": '<div class="gt-ft-links" role="navigation" aria-label="Alt bağlantılar"><a href="/">Ana Sayfa</a>%s<a href="/landing/villa-bakim-paketi.html">Villa Bakım</a><a href="/kvkk.html">KVKK</a><a href="/gizlilik.html">Gizlilik ve Çerezler</a></div>' % brans_linkleri(),
     }
@@ -489,6 +604,8 @@ for k, B in BV.BRANS.items():
     for a_, b_ in degis.items():
         assert a_ in h_, a_
         h_ = h_.replace(a_, b_)
+    if pk:
+        h_ = h_.replace(SITE + "/og-image.jpg", SITE + "/assets/parke/parke-og.jpg")
     BRANS_URET.append((yol, h_))
     URETILEN.append((yol, en, "0.9"))
 
@@ -551,6 +668,19 @@ metin_sayfa("404.html", "Sayfa Bulunamadı — %s" % F["ad"], "Aradığınız sa
 <p>Aradığınız sayfa taşınmış ya da kaldırılmış olabilir. Aşağıdaki sayfalardan devam edebilir ya da bizi doğrudan arayabilirsiniz.</p>
 <div class="gt-chips" style="margin:1.2rem 0;"><a href="/">Ana Sayfa</a>%s</div>
 %s""" % (brans_linkleri(), cta("Merhaba, bilgi almak istiyorum.")), noindex=True)
+
+metin_sayfa(D.PARKE_FIYAT_URL.lstrip("/"), "Laminat Parke Fiyat Listeleri — %s" % F["ad"],
+            "Laminat parke montajı, söküm, süpürgelik ve şilte fiyatları. Sanal teklif sistemimiz hazırlanıyor; ücretsiz keşif ve teklif için bize ulaşın.",
+            "Laminat Parke Fiyat Listeleri", """
+<p><strong>Sanal teklif sistemimiz hazırlanıyor.</strong> Yakında bu sayfada ölçülerinizi girip renk, marka ve model seçerek laminat parke, söküm, süpürgelik ve şilte için anında fiyat çıkarabileceksiniz.</p>
+<p>O zamana kadar fiyatı en hızlı şekilde ücretsiz keşifle öğrenebilirsiniz: yerinde ölçü alır, zemini kontrol eder, kalem kalem net teklif veririz. Dilerseniz odanın ölçülerini ve fotoğrafını WhatsApp'tan gönderin, yaklaşık fiyatı hemen söyleyelim.</p>
+<h2>Teklifte neler yer alır?</h2>
+<ul><li>Laminat parke montajı (metrekare)</li><li>Eski zemin söküm (metrekare) ve istenirse atık taşıma</li><li>Süpürgelik (metre), parkeyle birlikte ya da tek başına</li><li>Şilte, nem bariyeri, eşik ve geçiş profili, kapı altı kesimi</li><li>Kartelayla seçtiğiniz ürünün temini (isterseniz)</li></ul>
+<p style="color:#64748B;font-size:.85rem;">Zemin düzeltme (şap, tesviye) yapmıyoruz; zeminin parkeye uygunluğunu keşifte kontrol ederiz.</p>
+%s
+<div class="gt-chips" style="margin-top:1.4rem;"><a href="/landing/laminat-parke.html">Laminat Parke</a>%s</div>""" % (
+    cta("Merhaba, laminat parke için ücretsiz keşif istiyorum."),
+    "".join('<a href="/landing/%s">%s Laminat Parke</a>' % (D.DOSYA["parke"] % bk, e(D.BOLGE[bk]["ad"])) for bk in BV.BOLGE_SIRA)), noindex=True)
 
 # ── Şablondan üretilen sayfalar: ana sayfa, villa, teklif onayı ───────────
 def doldur(s):

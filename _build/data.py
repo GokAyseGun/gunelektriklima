@@ -403,3 +403,40 @@ KAPANAN = {
     "landing/hidrofor-pompa.html": "/",
     "landing/hidrofor-pompa-en.html": "/index-en.html",
 }
+
+# ── Laminat parke (2026-11) ───────────────────────────────────────────────
+UYARI["parke"] = "<strong>Keşif ve teklif ücretsiz.</strong> Zemin düzeltme (şap, tesviye) yapmıyoruz; zeminin parkeye uygunluğunu keşifte kontrol ederiz."
+PARKE_FIYAT_URL = "/landing/laminat-parke-fiyat.html"
+TUR["parke"] = {
+    "baslik": "Laminat Parke", "h2": "Laminat Parke Hizmetleri", "hizmet_adi": "laminat parke ustası", "schema": "HomeAndConstructionBusiness",
+    "title_ek": "Montaj, Söküm, Süpürgelik", "uyari": "parke",
+    "rozet": "Ücretsiz keşif · {ye} {sure} içinde",
+    "wa": "Merhaba, {ad} laminat parke için ücretsiz keşif istiyorum.",
+    "ozet": "{de} laminat parke montajı, eski zemin söküm, süpürgelik ve şilte uygulaması. Kartelalardan seçin, ürünü biz getirelim; keşif ve teklif ücretsiz.",
+    "kartlar": [
+        ("Laminat Parke Montajı", "Her kalınlık ve sınıfta laminat parke döşeme; genleşme payı ve eşik profilleriyle.", ""),
+        ("Eski Zemin Söküm", "Parke, laminat, halı ve PVC gibi zemin kırmayan her kaplamanın sökümü.", ""),
+        ("Süpürgelik", "MDF, PVC, lake ve ahşap; parkeyle birlikte ya da tek başına.", ""),
+        ("Şilte ve Ek İşler", "Şilte, nem bariyeri, eşik ve geçiş profili, kapı altı kesimi.", ""),
+        ("Kartelayla Ürün Seçimi", "Kartelalardan evinizde seçin, ürünü mağazadan biz getirelim.", ""),
+        ("Ücretsiz Keşif ve Teklif", "Yerinde ölçü, zemin kontrolü ve kalem kalem net teklif.", ""),
+    ],
+    "fiyatlar": [],
+    "isler": {
+        "ortaca": ["Yeni taşınılan dairelerde eski parkenin sökümü ve yeni laminat montajı", "Sarıgerme yazlıklarında sezon öncesi zemin yenileme", "Kiralık evlerde yıpranan parke ve süpürgelik değişimi", "Kartelayla evde ürün seçimi ve mağazadan teslim"],
+        "dalyan": ["Villa ve pansiyon odalarında laminat parke yenileme", "Sezon arasında oda oda hızlı montaj", "Yurt dışındaki ev sahipleri için fotoğraflı keşif ve teklif", "Süpürgelik ve eşik profili yenileme"],
+        "dalaman": ["Apartman dairelerinde laminat parke montajı", "Ofis ve mağazalarda zemin yenileme", "Halı ve PVC kaplama sökümü", "Tek başına süpürgelik değişimi"],
+        "koycegiz": ["Pansiyon ve apartlarda oda oda parke yenileme", "Göl çevresindeki evlerde nem bariyerli şilte uygulaması", "Eski parke sökümü ve yeniden döşeme", "Uzak mahallelerde tek seferde toplu montaj"],
+    },
+}
+SSS["parke"] = [
+    ("Laminat parkeyi siz mi alıyorsunuz?", "İki yolu da yapıyoruz. Ürünü kendiniz alabilirsiniz ya da elimizdeki kartelalardan seçtiğiniz ürünü mağazadan alıp getiririz; montajı biz yaparız."),
+    ("Eski zemini söküyor musunuz?", "Evet. Eski parke, laminat, halı ve PVC gibi zemin kırmayı gerektirmeyen her kaplamayı sökeriz. Söküm atığının taşınması ayrıca ücretlendirilir."),
+    ("Zemin düzeltme (şap, tesviye) yapıyor musunuz?", "Hayır, zemin düzeltme yapmıyoruz. Laminat parke düz, kuru ve sağlam bir zemine döşenir; zeminin uygun olup olmadığını keşifte kontrol eder, size açıkça söyleriz."),
+    ("Sadece süpürgelik taktırabilir miyim?", "Evet. MDF, PVC, lake ve ahşap dahil her çeşit süpürgeliği takıyoruz; parke işi olmadan tek başına süpürgelik işi de alıyoruz."),
+    ("Fiyatı nasıl öğrenebilirim?", "Fiyat Listeleri sayfamıza bakabilir ya da ücretsiz keşif isteyebilirsiniz. Şilte, eşik profili ve atık taşıma gibi ek işler ayrıca fiyatlandırılır; teklifte kalem kalem yazarız."),
+    "sure", "garanti", "kesif", "mahalle",
+]
+DOSYA["parke"] = "%s-laminat-parke.html"
+GENEL["parke"] = "laminat-parke.html"
+GENEL_AD["parke"] = "Laminat Parke"

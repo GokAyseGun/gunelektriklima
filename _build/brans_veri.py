@@ -33,6 +33,12 @@ IKON = {
     "signal": '<path d="M2 20h.01M7 20v-4M12 20v-8M17 20V8M22 4v16"/>',
     "list": '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
     "building": '<rect x="4" y="2" width="16" height="20" rx="1"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',
+    "floor": '<rect x="2" y="5" width="20" height="14" rx="1"/><path d="M2 9.7h20M2 14.3h20M9 5v4.7M15 9.7v4.6M7 14.3V19M17 14.3V19"/>',
+    "pry": '<path d="M3 20h8l10-5.5"/><path d="M6 17.5L17.5 6a2.5 2.5 0 013.5 3.5"/>',
+    "skirting": '<path d="M5 2v19h17"/><path d="M5 21h4v-5.5c0-1.2.8-2 2-2h1V21"/>',
+    "layers": '<path d="M12 3l9 4.5-9 4.5-9-4.5z"/><path d="M3 12l9 4.5 9-4.5"/><path d="M3 16.5l9 4.5 9-4.5"/>',
+    "palette": '<path d="M12 21V8M12 21L5.5 9.5M12 21l6.5-11.5"/><path d="M5.5 9.5a7.5 7.5 0 0113 0"/><circle cx="12" cy="21" r="1"/>',
+    "ruler": '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
     "plug": '<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 01-12 0zM12 18v4"/>',
 }
 
@@ -262,4 +268,49 @@ BRANS = {
              "<ul><li>Montajı yapılacak ürün (korniş, askı, avize, mobilya) hazırsa aynı gün takarız</li><li>Ağır avize ve büyük TV'lerde tavan ve duvarın yapısına bakarak uygun taşıyıcıyı seçeriz</li><li>Birden fazla iş varsa listesini WhatsApp'tan gönderin; tek ziyarette bitirelim</li></ul>"),
         ],
     },
+    "parke": {
+        "title": "Laminat Parke Montajı, Söküm, Süpürgelik | Ortaca, Dalyan, Dalaman, Köyceğiz — Gün Teknik",
+        "desc": "Ortaca, Dalyan, Dalaman ve Köyceğiz'de laminat parke montajı, eski zemin söküm, süpürgelik ve şilte uygulaması. Kartelalardan seçin, ürünü biz getirelim. Keşif ve teklif ücretsiz.",
+        "schema": "HomeAndConstructionBusiness", "uyari": "parke", "en": None,
+        "wa": "Merhaba, laminat parke için ücretsiz keşif istiyorum.",
+        "h1": ["Laminat Parke,", "Montaj &amp; Söküm,", "Süpürgelik &amp; Şilte,", "Ücretsiz Keşif."],
+        "sub": "Kartelalarımızdan seçin, ürünü mağazadan biz getirelim ya da kendi aldığınız parkeyi döşeyelim. Eski zemini söker, şilteyi serer, parkeyi düzgün döşer, süpürgeliğini takıp temiz teslim ederiz.",
+        "svc_h2": "Zeminden Süpürgeliğe<br>Tek Ekipte",
+        "svc_desc": "Söküm, şilte, montaj ve süpürgelik aynı ekipten. Bir paneli tıklayın, detayları görün.",
+        "paneller": [
+            ("floor", "Laminat Parke Montajı", "Her kalınlık ve sınıfta laminat parke döşeme.", "Duvar kenarında genleşme payı, sıraları kaydırmalı döşeme, kapı altı kesimi ve eşik profilleriyle düzgün ve sessiz bir zemin.", "montaj"),
+            ("pry", "Eski Zemin Söküm", "Parke, laminat, halı ve PVC söküm.", "Zemin kırmayı gerektirmeyen her kaplamayı sökeriz. Söküm atığının taşınması istenirse ayrıca ücretlendirilir."),
+            ("skirting", "Süpürgelik", "MDF, PVC, lake ve ahşap süpürgelik montajı.", "Her çeşit süpürgeliği takıyoruz; parke işi olmadan tek başına süpürgelik işi de alıyoruz. Köşe birleşimleri gönyesinde kesilir."),
+            ("layers", "Şilte &amp; Ek İşler", "Şilte, nem bariyeri, eşik ve geçiş profili.", "Ses ve nem için uygun şilte, nem bariyeri, eşik ve geçiş profilleri, kapı altı kesimi. Ek işler ayrıca fiyatlandırılır.", "silte"),
+            ("palette", "Kartelayla Ürün Seçimi", "Kartelalardan seçin, ürünü biz getirelim.", "Elimizdeki kartelalarla renk ve modeli evinizde seçersiniz; ürünü mağazadan alıp getiririz. İsterseniz kendi aldığınız ürünü de döşeriz."),
+            ("ruler", "Ücretsiz Keşif &amp; Teklif", "Yerinde ölçü, zemin kontrolü ve net teklif.", "Metrekareyi ölçer, zeminin parkeye uygun olup olmadığını kontrol eder, net teklifi veririz. Zemin düzeltme (şap, tesviye) yapmıyoruz."),
+        ],
+        "neden": [
+            {"kpi": ("Yıllık Tecrübe", "15", "+", "15+", "2010'dan bu yana montaj ve teknik işlerde.", "Her yıl büyüyen ekip", 78),
+             "tag": ("mg", "Laminat Parke"), "h2": 'Düzgün Döşeme,<br><span class="amg">Temiz Teslim</span>',
+             "maddeler": [("Genleşme Payı", "Duvar kenarlarında pay bırakılır; parke kabarmaz, gıcırdamaz."),
+                          ("Kaydırmalı Döşeme", "Sıralar kaydırılarak döşenir; zemin hem sağlam olur hem göze düzgün durur."),
+                          ("Temiz İş", "Kesim tozunu toplar, söküm artığını düzenli bırakır, alanı temiz teslim ederiz.")]},
+            {"kpi": ("Tamamlanan İş", "2000", "+", "2K+", "Konut, villa ve iş yerlerinde 2.000'i aşkın başarılı iş.", "%94 memnuniyet oranı", 94),
+             "tag": ("cy", "Tek Ekip"), "h2": 'Seçimden Süpürgeliğe<br><span class="acy">Aynı Ekip</span>',
+             "maddeler": [("Kartelayla Seçim", "Renk ve modeli evinizde, kendi ışığınızda seçersiniz."),
+                          ("Ürünü Biz Getiririz", "Seçtiğiniz parkeyi mağazadan alıp getiririz; taşıma derdi size kalmaz."),
+                          ("Açık Teklif", "Montaj, söküm, şilte ve atık taşıma kalem kalem yazılır; sürpriz maliyet çıkmaz.")]},
+        ],
+        "acil_desc": "Taşınmadan önce mi yetişmesi gerekiyor? Sezon açılmadan odalar mı yenilenecek? Keşif için Dalyan ve Ortaca'ya 1 saat, Dalaman ve Köyceğiz'e 2 saat içinde geliyoruz.",
+        "acil": "<strong>Parke mi döşetmek istiyorsunuz?</strong> Ücretsiz keşif için arayın: Dalyan ve Ortaca'ya 1 saat, Dalaman ve Köyceğiz'e 2 saat içinde geliyoruz.",
+        "form": ["Laminat Parke Montajı", "Eski Zemin Söküm", "Süpürgelik", "Şilte / Ek İşler", "Kartelayla Ürün Seçimi"],
+        "fiyat_h2": "Fiyat Listeleri", "fiyatlar": [],
+        "detay": [
+            ("mg", "Laminat Parke — Detaylı Liste",
+             "<p><strong>Ortaca laminat parke</strong>, <strong>Dalyan parke montajı</strong>, <strong>Dalaman parke ustası</strong> ve <strong>Köyceğiz süpürgelik montajı</strong> için arayabilirsiniz.</p>"
+             "<p>Hizmetlerimiz: laminat parke döşeme, parke montajı, eski parke sökümü, laminat söküm, halı söküm, PVC kaplama söküm, süpürgelik montajı, MDF süpürgelik, PVC süpürgelik, lake süpürgelik, ahşap süpürgelik, şilte serme, nem bariyeri, eşik profili, geçiş profili, kapı altı kesimi, kartelayla ürün seçimi ve ürün temini.</p>"),
+            ("cy", "Montajdan Önce Bilmeniz Gerekenler",
+             "<ul><li>Laminat parke düz, kuru ve sağlam bir zemine döşenir; zemin düzeltme (şap, tesviye) yapmıyoruz, zeminin uygunluğunu keşifte kontrol ederiz</li>"
+             "<li>Kutular döşemeden önce bir süre odada bekletilirse parke ortama alışır</li>"
+             "<li>Söküm, şilte, eşik profili ve atık taşıma ayrıca fiyatlandırılır; teklifte kalem kalem yazarız</li>"
+             "<li>Ürünü kendiniz alacaksanız metrekareye yüzde 5–10 fire payı eklemenizi öneririz</li></ul>"),
+        ],
+    },
+
 }
