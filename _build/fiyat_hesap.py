@@ -30,7 +30,7 @@ HIZMET_SIRA = [
     ("supurgelik", "Tüm süpürgelik çeşitleri, tek başına da"),
     ("silte", "Parke altına şilte serimi"),
     ("sokme", "Zemin kırmadan eski kaplamanın sökümü"),
-    ("atik", "Sökülen malzemenin götürülmesi"),
+    ("atik", "Zeminden sökülen eski ürününüzün götürülmesi"),
     ("kapi", "Kapıların yeni zemine göre kesilmesi"),
 ]
 
@@ -55,7 +55,8 @@ def _adet(id_, etiket, bas="", ph="0"):
             '<button type="button" data-adim="1" aria-label="Artır">+</button></div></div>') % (id_, id_, etiket, id_, bas, ph)
 
 
-def govde(wa_no, ikon_wa, parke_linkleri):
+def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel):
+    from urllib.parse import quote
     H = FIYAT["hizmet"]
     detay = {
         "montaj": _grup("Döşeme şekli", _secim("sekil", [(k, v["ad"]) for k, v in FIYAT["sekil"].items()], bas="duz"))
@@ -87,9 +88,11 @@ def govde(wa_no, ikon_wa, parke_linkleri):
   <div class="fh-adim">
     <div class="fh-adim-b"><span class="fh-no">1</span><h2>Ölçüler</h2></div>
     <div class="fh-iki">
-      <div class="fh-k" data-alan="alan"><label class="fh-l" for="fh-alan">Toplam alan</label><div class="fh-giris"><input id="fh-alan" type="number" inputmode="decimal" min="0" step="any" placeholder="Örn. 45" autocomplete="off"><span class="fh-bir">m²</span></div></div>
+      <div class="fh-k" data-alan="alan"><label class="fh-l" for="fh-alan">Toplam alan</label><div class="fh-giris"><input id="fh-alan" type="number" inputmode="decimal" min="10" step="any" placeholder="Örn. 45" autocomplete="off"><span class="fh-bir">m²</span></div></div>
       %(oda)s
     </div>
+    <div class="fh-ozel" id="fh-ozel" role="alert" hidden><b>201 m² ve üzeri size özel tekliflerimiz için lütfen bizimle iletişime geçin.</b>
+      <div class="fh-ozel-b"><a href="tel:%(tel)s" class="fh-ozel-tel">%(ikon_tel)s %(telg)s</a><a href="https://wa.me/%(wa)s?text=%(ozel_wa)s" class="fh-ozel-wa" target="_blank" rel="noopener">%(ikon_wa)s WhatsApp</a></div></div>
   </div>
 
   <div class="fh-adim" data-alan="hz">
@@ -151,7 +154,8 @@ def govde(wa_no, ikon_wa, parke_linkleri):
         kat=_grup("Kat", _secim("kat", [(k, v["ad"]) for k, v in FIYAT["kat"].items()]), ad="kat"),
         asansor=_grup("Asansör", _secim("asansor", [("var", "Var"), ("yok", "Yok")]), ad="asansor"),
         zaman=_secim("zaman", [("Esnek", "Esnek"), ("Bu hafta", "Bu hafta"), ("Bu ay", "Bu ay"), ("tarih", "Belirli bir tarih")]),
-        tik=TIK, wa=wa_no, ikon_wa=ikon_wa, linkler=parke_linkleri)
+        tik=TIK, wa=wa_no, ikon_wa=ikon_wa, linkler=parke_linkleri, tel=tel, telg=tel_gorunen, ikon_tel=ikon_tel,
+        ozel_wa=quote('Merhaba, 200 m²\'nin üzerinde bir alan için laminat parke teklifi almak istiyorum.'))
     return html + "<style>%s</style>" % CSS + JS.replace("__C__", json.dumps(FIYAT, ensure_ascii=False)).replace("__WA__", wa_no)
 
 
@@ -162,8 +166,7 @@ CSS = """
 .fh-hero h1{font-family:var(--fd);font-weight:800;font-size:clamp(2.4rem,9vw,3.8rem);line-height:1;letter-spacing:-.01em;color:#0F1E3C;margin:0 0 .55rem}
 .fh-hero h1 em{font-style:normal;color:#D97706}
 .fh-hero p{max-width:560px;margin:0 auto;color:#475569;font-size:.95rem;line-height:1.55}
-.fh-wrap{max-width:1160px;margin:0 auto;padding:14px 5% 72px;display:grid;gap:16px}
-@media(min-width:980px){.fh-wrap{grid-template-columns:minmax(0,1fr) 380px;column-gap:28px;align-items:start}.fh-ozet{grid-column:2;grid-row:2 / span 2}.fh-linkler{grid-column:1}}
+.fh-wrap{max-width:760px;margin:0 auto;padding:14px 5% 72px;display:grid;gap:16px}
 .fh-lead{grid-column:1/-1;margin:4px 0 2px;text-align:center;font:700 .72rem/1.4 'Inter',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#B45309;display:flex;align-items:center;justify-content:center;gap:10px}
 .fh-lead::before,.fh-lead::after{content:'';flex:none;width:24px;height:1.5px;background:#D97706;opacity:.6}
 .fh-form{display:grid;gap:14px;min-width:0}
@@ -192,7 +195,6 @@ CSS = """
 .fh-k textarea{width:100%;border:1.5px solid #CBD5E1;border-radius:12px;background:#F8FAFC;padding:12px;font:500 1rem/1.5 'Inter',system-ui,sans-serif;color:#0F1E3C;resize:vertical;outline:0}
 .fh-k textarea:focus{border-color:#D97706;box-shadow:0 0 0 4px rgba(217,119,6,.15);background:#fff}
 .fh-hz{display:grid;gap:10px;align-items:start}
-@media(min-width:620px){.fh-hz{grid-template-columns:1fr 1fr}}
 .fh-hz-k{border:1.5px solid #E2E8F0;border-radius:14px;background:#fff;transition:border-color .2s,background .2s,box-shadow .2s}
 .fh-hz-k:has(>label input:checked){border-color:#D97706;background:#FFFBF4;box-shadow:0 0 0 3px rgba(217,119,6,.12)}
 .fh-hz-k>label,.fh-renk{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -217,6 +219,14 @@ input:focus-visible+.fh-kutu{outline:3px solid rgba(217,119,6,.45);outline-offse
 .fh-sec.dikey span::before{content:'';flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #94A3B8;background:#fff;box-sizing:border-box}
 .fh-sec.dikey input:checked+span{background:#FFFBF4;border-color:#D97706;color:#0F1E3C}
 .fh-sec.dikey input:checked+span::before{border:6px solid #D97706}
+.fh-ozel{display:grid;gap:12px;padding:14px;border-radius:12px;background:#FFF4E2;border:1.5px solid #F0C27A;color:#7C2D12;font-size:.92rem;line-height:1.5}
+.fh-ozel b{font-weight:700}
+.fh-ozel-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fh-ozel-b a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border-radius:10px;color:#fff !important;font-weight:700;font-size:.9rem;white-space:nowrap}
+.fh-ozel-tel{background:linear-gradient(135deg,#1E3A8A,#0F1E3C)}.fh-ozel-wa{background:linear-gradient(135deg,#25D366,#16A34A)}
+.fh-ozel-b svg{flex:none}
+.fh-kilit{opacity:.32;pointer-events:none;filter:grayscale(.6);transition:opacity .25s,filter .25s;user-select:none}
+.fh-uyari-alan{margin:0;font-size:.8rem;font-weight:600;color:#B45309}
 .fh-bilgi{margin:0;font-size:.82rem;line-height:1.5;color:#92400E;background:#FFF4E2;border-radius:10px;padding:9px 12px}
 .fh-bilgi:empty{display:none}
 .fh-renk{margin-top:2px;border:1.5px dashed #F0C27A;border-radius:14px;background:#FFF8EE}
@@ -226,7 +236,6 @@ input:focus-visible+.fh-kutu{outline:3px solid rgba(217,119,6,.45);outline-offse
 .fh-k.hata .fh-sec span{border-color:#FCA5A5}
 .fh-adim.hata{border-color:#FCA5A5;box-shadow:0 0 0 4px rgba(220,38,38,.08)}
 .fh-ozet{scroll-margin-top:70px;background:#0F1E3C;color:#fff;border-radius:18px;padding:22px 20px;box-shadow:0 20px 50px rgba(15,30,60,.25);min-width:0}
-@media(min-width:980px){.fh-ozet{position:sticky;top:76px}}
 .fh-ozet-b{font:800 1.4rem/1 var(--fd);letter-spacing:.02em;margin-bottom:10px;color:#fff}
 .fh-bos{margin:6px 0 4px;font-size:.88rem;line-height:1.5;color:rgba(255,255,255,.65)}
 .fh-satir{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:.9rem;line-height:1.35}
@@ -248,9 +257,8 @@ input:focus-visible+.fh-kutu{outline:3px solid rgba(217,119,6,.45);outline-offse
 .fh-linkler{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .fh-linkler a{display:inline-flex;align-items:center;min-height:38px;padding:0 13px;border-radius:100px;border:1px solid #E2E8F0;background:#fff;font-size:.8rem;font-weight:600;color:#475569}
 .fh-linkler a:hover{border-color:#D97706;color:#B45309}
-.fh-bar{display:none}
-@media(max-width:979px){
-.fh-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:900;padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px)) 16px;background:linear-gradient(90deg,rgba(15,30,60,.98),rgba(26,48,96,.98));border-top:2px solid #F59E0B;transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .3s}
+.float-btns{display:none !important}
+.fh-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:900;padding:9px max(12px,calc((100% - 760px)/2 + 5%)) calc(9px + env(safe-area-inset-bottom,0px)) max(16px,calc((100% - 760px)/2 + 5%));background:linear-gradient(90deg,rgba(15,30,60,.98),rgba(26,48,96,.98));border-top:2px solid #F59E0B;transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .3s}
 .fh-bar.gizli{transform:translateY(110%);opacity:0;pointer-events:none}
 .fh-bar-t{display:flex;flex-direction:column;gap:3px}
 .fh-bar-t span{font:700 .62rem/1 'Inter',system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.65)}
@@ -259,7 +267,6 @@ input:focus-visible+.fh-kutu{outline:3px solid rgba(217,119,6,.45);outline-offse
 .fh-bar-git svg{width:16px;height:16px}
 body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .gt-cerez{bottom:calc(78px + env(safe-area-inset-bottom,0px)) !important}
-}
 @media print{.fh-ozet,.fh-form,.fh-bar{display:none !important}}
 """
 
@@ -276,10 +283,13 @@ function hz(k){var c=q('input[name="hz"][value="'+k+'"]',f);return !!(c&&c.check
 function miktar(x,b){return NF1.format(x)+' '+b}
 var alan=q('#fh-alan'),oda=q('#fh-oda'),kapi=q('#fh-kapi'),supm=q('#fh-supm');
 
+function alanHam(){return sayi(alan)}
+function alanDurum(){var a=alanHam();return !a?'bos':a<10?'az':a>200?'cok':'ok'}
+function alanGecerli(){return alanDurum()==='ok'?alanHam():0}
 function supTahmin(A,N,K){if(!A)return 0;N=Math.max(1,N||1);var c=N*4*Math.sqrt(A/N)-(K||N)*0.9;return Math.max(1,Math.ceil(c))}
 
 function hesap(){
-  var A=sayi(alan),N=tam(oda),H=C.hizmet,s={kalem:[],not:[],A:A,N:N};
+  var A=alanGecerli(),N=tam(oda),H=C.hizmet,s={kalem:[],not:[],A:A,N:N};
   var mon=hz('montaj'),sup=hz('supurgelik'),kombi=mon&&sup,sk=C.sekil[sec('sekil')||'duz'];
   function ekle(ad,mik,birim,fiyat,alt){if(mik>0)s.kalem.push({ad:ad,mik:mik,birim:birim,tutar:Math.round(mik*fiyat),alt:alt||''})}
   var alanGerek=false;
@@ -306,7 +316,11 @@ function hesap(){
   return s;
 }
 
-function goster(){
+function kilit(){var cok=alanDurum()==='cok';q('#fh-ozel').hidden=!cok;
+  qa('.fh-adim',f).slice(1).concat([q('#fh-ozet'),q('#fh-bar')]).forEach(function(el){el.classList.toggle('fh-kilit',cok);if(cok)el.setAttribute('inert','');else el.removeAttribute('inert')});
+  var u=q('.fh-uyari-alan');if(u&&alanDurum()!=='az')u.remove();return cok}
+function azUyar(){var ak=q('[data-alan="alan"]');if(alanDurum()==='az'&&!q('.fh-uyari-alan',ak)&&!ak.classList.contains('hata')){var p=document.createElement('p');p.className='fh-uyari-alan';p.textContent='Minimum 10 m\\u00B2 girmelisiniz.';ak.appendChild(p)}}
+function goster(){kilit();
   var mon=hz('montaj'),sup=hz('supurgelik');
   qa('[data-detay]',f).forEach(function(d){d.hidden=!hz(d.getAttribute('data-detay'))});
   q('#fh-sup-uzun').hidden=mon&&sup;
@@ -319,6 +333,7 @@ function goster(){
 function ciz(){
   goster();var s=hesap(),h='';
   s.kalem.forEach(function(k){h+='<div class="fh-satir"><span>'+k.ad+'<small>'+miktar(k.mik,k.birim)+(k.alt?' \\u00B7 '+k.alt:'')+'</small></span><span>'+tl(k.tutar)+'</span></div>'});
+  if(!h&&alanDurum()==='az')h='<p class="fh-bos">Fiyat i\\u00E7in en az 10 m\\u00B2 girin.</p>';
   if(!h){var bos=!q('input[name="hz"]:checked',f)?'Fiyat\\u0131 g\\u00F6rmek i\\u00E7in toplam alan\\u0131 girip hizmet se\\u00E7in.':(s.alanGerek&&!s.A?'Fiyat\\u0131 g\\u00F6rmek i\\u00E7in toplam alan\\u0131 girin.':'Fiyat\\u0131 g\\u00F6rmek i\\u00E7in se\\u00E7ti\\u011Finiz hizmetin miktar\\u0131n\\u0131 girin.');h='<p class="fh-bos">'+bos+'</p>'}
   else if(s.alanGerek&&!s.A)h+='<p class="fh-bos">Metrekareye ba\\u011Fl\\u0131 kalemler i\\u00E7in toplam alan\\u0131 girin.</p>';
   q('#fh-satirlar').innerHTML=h;
@@ -334,7 +349,7 @@ function denetle(){
   hataTemizle();var s=hesap(),E=[];
   function hata(ad,msg){var k=q('[data-alan="'+ad+'"]',f);if(!k)return;k.classList.add('hata');var p=document.createElement('p');p.className='fh-hata';p.textContent=msg;k.appendChild(p);E.push(k)}
   if(!q('input[name="hz"]:checked',f))hata('hz','En az bir hizmet se\\u00E7in.');
-  if(s.alanGerek&&!s.A)hata('alan','Toplam alan\\u0131 girin.');
+  if(alanDurum()==='az')hata('alan','Minimum 10 m\\u00B2 girmelisiniz.');else if(s.alanGerek&&!s.A)hata('alan','Toplam alan\\u0131 girin.');
   if(hz('supurgelik')&&!hz('montaj')){if(sec('supuz')==='metre'&&!sayi(supm))hata('supm','S\\u00FCp\\u00FCrgelik uzunlu\\u011Funu girin.');if(sec('supuz')!=='metre'&&!tam(oda))hata('fh-oda','Tahmin i\\u00E7in oda say\\u0131s\\u0131n\\u0131 girin.')}
   if(hz('kapi')&&!tam(kapi))hata('fh-kapi','Kap\\u0131 say\\u0131s\\u0131n\\u0131 girin.');
   if(!q('#fh-urun-adim').hidden&&!sec('urun'))hata('urun','Bir se\\u00E7enek i\\u015Faretleyin.');
@@ -372,6 +387,7 @@ function ozetGizle(){if(!q('.hata',f))q('#fh-hata-ozet').hidden=true}
 f.addEventListener('input',function(e){var k=e.target.closest('.fh-k.hata,.fh-adim.hata');if(k){k.classList.remove('hata');var p=q('.fh-hata',k);if(p)p.remove()}ozetGizle();ciz()});
 f.addEventListener('change',function(e){var k=e.target.closest('.hata');if(k){k.classList.remove('hata');var p=q('.fh-hata',k);if(p)p.remove()}ozetGizle();ciz()});
 f.addEventListener('click',function(e){var b=e.target.closest('[data-adim]');if(!b)return;var i=b.parentNode.querySelector('input'),v=(parseInt(i.value,10)||0)+parseInt(b.getAttribute('data-adim'),10);i.value=Math.max(0,Math.min(99,v));i.dispatchEvent(new Event('input',{bubbles:true}))});
+alan.addEventListener('blur',azUyar);alan.addEventListener('change',azUyar);
 var tr=q('#fh-tarih');if(tr){var g=new Date();tr.min=g.getFullYear()+'-'+('0'+(g.getMonth()+1)).slice(-2)+'-'+('0'+g.getDate()).slice(-2)}
 q('#fh-gonder').addEventListener('click',function(e){var E=denetle();
   if(E.length){e.preventDefault();e.stopImmediatePropagation();q('#fh-hata-ozet').hidden=false;E[0].scrollIntoView({behavior:'smooth',block:'center'});var i=q('input:not([type=radio]):not([type=checkbox]),textarea',E[0]);if(i)setTimeout(function(){i.focus({preventScroll:true})},350);return}

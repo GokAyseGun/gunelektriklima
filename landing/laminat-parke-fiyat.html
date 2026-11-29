@@ -48,14 +48,16 @@
   <div class="fh-adim">
     <div class="fh-adim-b"><span class="fh-no">1</span><h2>Ölçüler</h2></div>
     <div class="fh-iki">
-      <div class="fh-k" data-alan="alan"><label class="fh-l" for="fh-alan">Toplam alan</label><div class="fh-giris"><input id="fh-alan" type="number" inputmode="decimal" min="0" step="any" placeholder="Örn. 45" autocomplete="off"><span class="fh-bir">m²</span></div></div>
+      <div class="fh-k" data-alan="alan"><label class="fh-l" for="fh-alan">Toplam alan</label><div class="fh-giris"><input id="fh-alan" type="number" inputmode="decimal" min="10" step="any" placeholder="Örn. 45" autocomplete="off"><span class="fh-bir">m²</span></div></div>
       <div class="fh-k" data-alan="fh-oda"><label class="fh-l" for="fh-oda">Oda / bölüm sayısı</label><div class="fh-giris fh-step"><button type="button" data-adim="-1" aria-label="Azalt">−</button><input id="fh-oda" type="number" inputmode="numeric" min="0" max="99" step="1" value="" placeholder="0"><button type="button" data-adim="1" aria-label="Artır">+</button></div></div>
     </div>
+    <div class="fh-ozel" id="fh-ozel" role="alert" hidden><b>201 m² ve üzeri size özel tekliflerimiz için lütfen bizimle iletişime geçin.</b>
+      <div class="fh-ozel-b"><a href="tel:+905446529486" class="fh-ozel-tel"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013 5.18 2 2 0 015 3h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11l-1.27 1.27a16 16 0 006.29 6.29l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg> 0544 652 94 86</a><a href="https://wa.me/905446529486?text=Merhaba%2C%20200%20m%C2%B2%27nin%20%C3%BCzerinde%20bir%20alan%20i%C3%A7in%20laminat%20parke%20teklifi%20almak%20istiyorum." class="fh-ozel-wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 2C6.477 2 2 6.477 2 12c0 1.89.525 3.66 1.438 5.168L2 22l4.978-1.413A9.953 9.953 0 0012 22c5.523 0 10-4.477 10-10S17.523 2 12 2zm0 18a7.95 7.95 0 01-4.073-1.117l-.292-.174-3.024.858.829-2.955-.19-.303A7.96 7.96 0 014 12c0-4.411 3.589-8 8-8s8 3.589 8 8-3.589 8-8 8z"/></svg> WhatsApp</a></div></div>
   </div>
 
   <div class="fh-adim" data-alan="hz">
     <div class="fh-adim-b"><span class="fh-no">2</span><h2>Hizmetler</h2><span class="fh-ipucu">Birden fazla seçebilirsiniz</span></div>
-    <div class="fh-hz"><div class="fh-hz-k"><label><input type="checkbox" name="hz" value="montaj"><span class="fh-kutu"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span><b>Parke Montaj</b><small>Laminat parkenin döşenmesi</small></span></label><div class="fh-detay" data-detay="montaj" hidden><div class="fh-k"><span class="fh-l">Döşeme şekli</span><div class="fh-sec" role="radiogroup"><label><input type="radio" name="sekil" value="duz" checked><span>Düz</span></label><label><input type="radio" name="sekil" value="balik"><span>Balıksırtı</span></label><label><input type="radio" name="sekil" value="macar"><span>Macar</span></label></div></div><div class="fh-k"><span class="fh-l">Parkenin altındaki zemin</span><div class="fh-sec" role="radiogroup"><label><input type="radio" name="zemin" value="Şap / beton"><span>Şap / beton</span></label><label><input type="radio" name="zemin" value="Seramik"><span>Seramik</span></label><label><input type="radio" name="zemin" value="Eski parke"><span>Eski parke</span></label><label><input type="radio" name="zemin" value="Bilmiyorum"><span>Bilmiyorum</span></label></div></div></div></div><div class="fh-hz-k"><label><input type="checkbox" name="hz" value="supurgelik"><span class="fh-kutu"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span><b>Süpürgelik Montaj</b><small>Tüm süpürgelik çeşitleri, tek başına da</small></span></label><div class="fh-detay" data-detay="supurgelik" hidden><div id="fh-sup-uzun"><div class="fh-k" data-alan="supuz"><span class="fh-l">Süpürgelik uzunluğu</span><div class="fh-sec" role="radiogroup"><label><input type="radio" name="supuz" value="metre"><span>Metresini biliyorum</span></label><label><input type="radio" name="supuz" value="tahmin" checked><span>Bilmiyorum, tahmin edilsin</span></label></div></div><div class="fh-k" data-alan="supm" id="fh-supm-k" hidden><label class="fh-l" for="fh-supm">Süpürgelik uzunluğu (metre)</label><div class="fh-giris"><input id="fh-supm" type="number" inputmode="decimal" min="0" step="any" placeholder="Örn. 42" autocomplete="off"><span class="fh-bir">m</span></div></div><p class="fh-bilgi" id="fh-sup-tahmin"></p></div><div class="fh-k"><span class="fh-l">Süpürgelik türü</span><div class="fh-sec" role="radiogroup"><label><input type="radio" name="suptur" value="MDF"><span>MDF</span></label><label><input type="radio" name="suptur" value="PVC"><span>PVC</span></label><label><input type="radio" name="suptur" value="Ahşap"><span>Ahşap</span></label><label><input type="radio" name="suptur" value="Karar vermedim"><span>Karar vermedim</span></label></div></div></div></div><div class="fh-hz-k"><label><input type="checkbox" name="hz" value="silte"><span class="fh-kutu"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span><b>Şilte Serimi</b><small>Parke altına şilte serimi</small></span></label></div><div class="fh-hz-k"><label><input type="checkbox" name="hz" value="sokme"><span class="fh-kutu"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span><b>Parke Sökme</b><small>Zemin kırmadan eski kaplamanın sökümü</small></span></label><div class="fh-detay" data-detay="sokme" hidden><div class="fh-k"><span class="fh-l">Şu an zeminde ne var?</span><div class="fh-sec" role="radiogroup"><label><input type="radio" name="mevcut" value="Laminat"><span>Laminat</span></label><label><input type="radio" name="mevcut" value="PVC / vinil"><span>PVC / vinil</span></label><label><input type="radio" name="mevcut" value="Halı"><span>Halı</span></label><label><input type="radio" name="mevcut" value="Masif ahşap"><span>Masif ahşap</span></label><label><input type="radio" name="mevcut" value="Diğer"><span>Diğer</span></label></div></div></div></div><div class="fh-hz-k"><label><input type="checkbox" name="hz" value="atik"><span class="fh-kutu"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span><b>Atık Götürme</b><small>Sökülen malzemenin götürülmesi</small></span></label></div><div class="fh-hz-k"><label><input type="checkbox" name="hz" value="kapi"><span class="fh-kutu"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span><b>Kapı Altı Kesme</b><small>Kapıların yeni zemine göre kesilmesi</small></span></label><div class="fh-detay" data-detay="kapi" hidden><div class="fh-k" data-alan="fh-kapi"><label class="fh-l" for="fh-kapi">Kaç kapı?</label><div class="fh-giris fh-step"><button type="button" data-adim="-1" aria-label="Azalt">−</button><input id="fh-kapi" type="number" inputmode="numeric" min="0" max="99" step="1" value="" placeholder="0"><button type="button" data-adim="1" aria-label="Artır">+</button></div></div></div></div></div>
+    <div class="fh-hz"><div class="fh-hz-k"><label><input type="checkbox" name="hz" value="montaj"><span class="fh-kutu"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span><b>Parke Montaj</b><small>Laminat parkenin döşenmesi</small></span></label><div class="fh-detay" data-detay="montaj" hidden><div class="fh-k"><span class="fh-l">Döşeme şekli</span><div class="fh-sec" role="radiogroup"><label><input type="radio" name="sekil" value="duz" checked><span>Düz</span></label><label><input type="radio" name="sekil" value="balik"><span>Balıksırtı</span></label><label><input type="radio" name="sekil" value="macar"><span>Macar</span></label></div></div><div class="fh-k"><span class="fh-l">Parkenin altındaki zemin</span><div class="fh-sec" role="radiogroup"><label><input type="radio" name="zemin" value="Şap / beton"><span>Şap / beton</span></label><label><input type="radio" name="zemin" value="Seramik"><span>Seramik</span></label><label><input type="radio" name="zemin" value="Eski parke"><span>Eski parke</span></label><label><input type="radio" name="zemin" value="Bilmiyorum"><span>Bilmiyorum</span></label></div></div></div></div><div class="fh-hz-k"><label><input type="checkbox" name="hz" value="supurgelik"><span class="fh-kutu"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span><b>Süpürgelik Montaj</b><small>Tüm süpürgelik çeşitleri, tek başına da</small></span></label><div class="fh-detay" data-detay="supurgelik" hidden><div id="fh-sup-uzun"><div class="fh-k" data-alan="supuz"><span class="fh-l">Süpürgelik uzunluğu</span><div class="fh-sec" role="radiogroup"><label><input type="radio" name="supuz" value="metre"><span>Metresini biliyorum</span></label><label><input type="radio" name="supuz" value="tahmin" checked><span>Bilmiyorum, tahmin edilsin</span></label></div></div><div class="fh-k" data-alan="supm" id="fh-supm-k" hidden><label class="fh-l" for="fh-supm">Süpürgelik uzunluğu (metre)</label><div class="fh-giris"><input id="fh-supm" type="number" inputmode="decimal" min="0" step="any" placeholder="Örn. 42" autocomplete="off"><span class="fh-bir">m</span></div></div><p class="fh-bilgi" id="fh-sup-tahmin"></p></div><div class="fh-k"><span class="fh-l">Süpürgelik türü</span><div class="fh-sec" role="radiogroup"><label><input type="radio" name="suptur" value="MDF"><span>MDF</span></label><label><input type="radio" name="suptur" value="PVC"><span>PVC</span></label><label><input type="radio" name="suptur" value="Ahşap"><span>Ahşap</span></label><label><input type="radio" name="suptur" value="Karar vermedim"><span>Karar vermedim</span></label></div></div></div></div><div class="fh-hz-k"><label><input type="checkbox" name="hz" value="silte"><span class="fh-kutu"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span><b>Şilte Serimi</b><small>Parke altına şilte serimi</small></span></label></div><div class="fh-hz-k"><label><input type="checkbox" name="hz" value="sokme"><span class="fh-kutu"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span><b>Parke Sökme</b><small>Zemin kırmadan eski kaplamanın sökümü</small></span></label><div class="fh-detay" data-detay="sokme" hidden><div class="fh-k"><span class="fh-l">Şu an zeminde ne var?</span><div class="fh-sec" role="radiogroup"><label><input type="radio" name="mevcut" value="Laminat"><span>Laminat</span></label><label><input type="radio" name="mevcut" value="PVC / vinil"><span>PVC / vinil</span></label><label><input type="radio" name="mevcut" value="Halı"><span>Halı</span></label><label><input type="radio" name="mevcut" value="Masif ahşap"><span>Masif ahşap</span></label><label><input type="radio" name="mevcut" value="Diğer"><span>Diğer</span></label></div></div></div></div><div class="fh-hz-k"><label><input type="checkbox" name="hz" value="atik"><span class="fh-kutu"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span><b>Atık Götürme</b><small>Zeminden sökülen eski ürününüzün götürülmesi</small></span></label></div><div class="fh-hz-k"><label><input type="checkbox" name="hz" value="kapi"><span class="fh-kutu"><svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span><b>Kapı Altı Kesme</b><small>Kapıların yeni zemine göre kesilmesi</small></span></label><div class="fh-detay" data-detay="kapi" hidden><div class="fh-k" data-alan="fh-kapi"><label class="fh-l" for="fh-kapi">Kaç kapı?</label><div class="fh-giris fh-step"><button type="button" data-adim="-1" aria-label="Azalt">−</button><input id="fh-kapi" type="number" inputmode="numeric" min="0" max="99" step="1" value="" placeholder="0"><button type="button" data-adim="1" aria-label="Artır">+</button></div></div></div></div></div>
   </div>
 
   <div class="fh-adim" id="fh-urun-adim" hidden>
@@ -110,8 +112,7 @@
 .fh-hero h1{font-family:var(--fd);font-weight:800;font-size:clamp(2.4rem,9vw,3.8rem);line-height:1;letter-spacing:-.01em;color:#0F1E3C;margin:0 0 .55rem}
 .fh-hero h1 em{font-style:normal;color:#D97706}
 .fh-hero p{max-width:560px;margin:0 auto;color:#475569;font-size:.95rem;line-height:1.55}
-.fh-wrap{max-width:1160px;margin:0 auto;padding:14px 5% 72px;display:grid;gap:16px}
-@media(min-width:980px){.fh-wrap{grid-template-columns:minmax(0,1fr) 380px;column-gap:28px;align-items:start}.fh-ozet{grid-column:2;grid-row:2 / span 2}.fh-linkler{grid-column:1}}
+.fh-wrap{max-width:760px;margin:0 auto;padding:14px 5% 72px;display:grid;gap:16px}
 .fh-lead{grid-column:1/-1;margin:4px 0 2px;text-align:center;font:700 .72rem/1.4 'Inter',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#B45309;display:flex;align-items:center;justify-content:center;gap:10px}
 .fh-lead::before,.fh-lead::after{content:'';flex:none;width:24px;height:1.5px;background:#D97706;opacity:.6}
 .fh-form{display:grid;gap:14px;min-width:0}
@@ -140,7 +141,6 @@
 .fh-k textarea{width:100%;border:1.5px solid #CBD5E1;border-radius:12px;background:#F8FAFC;padding:12px;font:500 1rem/1.5 'Inter',system-ui,sans-serif;color:#0F1E3C;resize:vertical;outline:0}
 .fh-k textarea:focus{border-color:#D97706;box-shadow:0 0 0 4px rgba(217,119,6,.15);background:#fff}
 .fh-hz{display:grid;gap:10px;align-items:start}
-@media(min-width:620px){.fh-hz{grid-template-columns:1fr 1fr}}
 .fh-hz-k{border:1.5px solid #E2E8F0;border-radius:14px;background:#fff;transition:border-color .2s,background .2s,box-shadow .2s}
 .fh-hz-k:has(>label input:checked){border-color:#D97706;background:#FFFBF4;box-shadow:0 0 0 3px rgba(217,119,6,.12)}
 .fh-hz-k>label,.fh-renk{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -165,6 +165,14 @@ input:focus-visible+.fh-kutu{outline:3px solid rgba(217,119,6,.45);outline-offse
 .fh-sec.dikey span::before{content:'';flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #94A3B8;background:#fff;box-sizing:border-box}
 .fh-sec.dikey input:checked+span{background:#FFFBF4;border-color:#D97706;color:#0F1E3C}
 .fh-sec.dikey input:checked+span::before{border:6px solid #D97706}
+.fh-ozel{display:grid;gap:12px;padding:14px;border-radius:12px;background:#FFF4E2;border:1.5px solid #F0C27A;color:#7C2D12;font-size:.92rem;line-height:1.5}
+.fh-ozel b{font-weight:700}
+.fh-ozel-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fh-ozel-b a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border-radius:10px;color:#fff !important;font-weight:700;font-size:.9rem;white-space:nowrap}
+.fh-ozel-tel{background:linear-gradient(135deg,#1E3A8A,#0F1E3C)}.fh-ozel-wa{background:linear-gradient(135deg,#25D366,#16A34A)}
+.fh-ozel-b svg{flex:none}
+.fh-kilit{opacity:.32;pointer-events:none;filter:grayscale(.6);transition:opacity .25s,filter .25s;user-select:none}
+.fh-uyari-alan{margin:0;font-size:.8rem;font-weight:600;color:#B45309}
 .fh-bilgi{margin:0;font-size:.82rem;line-height:1.5;color:#92400E;background:#FFF4E2;border-radius:10px;padding:9px 12px}
 .fh-bilgi:empty{display:none}
 .fh-renk{margin-top:2px;border:1.5px dashed #F0C27A;border-radius:14px;background:#FFF8EE}
@@ -174,7 +182,6 @@ input:focus-visible+.fh-kutu{outline:3px solid rgba(217,119,6,.45);outline-offse
 .fh-k.hata .fh-sec span{border-color:#FCA5A5}
 .fh-adim.hata{border-color:#FCA5A5;box-shadow:0 0 0 4px rgba(220,38,38,.08)}
 .fh-ozet{scroll-margin-top:70px;background:#0F1E3C;color:#fff;border-radius:18px;padding:22px 20px;box-shadow:0 20px 50px rgba(15,30,60,.25);min-width:0}
-@media(min-width:980px){.fh-ozet{position:sticky;top:76px}}
 .fh-ozet-b{font:800 1.4rem/1 var(--fd);letter-spacing:.02em;margin-bottom:10px;color:#fff}
 .fh-bos{margin:6px 0 4px;font-size:.88rem;line-height:1.5;color:rgba(255,255,255,.65)}
 .fh-satir{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:.9rem;line-height:1.35}
@@ -196,9 +203,8 @@ input:focus-visible+.fh-kutu{outline:3px solid rgba(217,119,6,.45);outline-offse
 .fh-linkler{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .fh-linkler a{display:inline-flex;align-items:center;min-height:38px;padding:0 13px;border-radius:100px;border:1px solid #E2E8F0;background:#fff;font-size:.8rem;font-weight:600;color:#475569}
 .fh-linkler a:hover{border-color:#D97706;color:#B45309}
-.fh-bar{display:none}
-@media(max-width:979px){
-.fh-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:900;padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px)) 16px;background:linear-gradient(90deg,rgba(15,30,60,.98),rgba(26,48,96,.98));border-top:2px solid #F59E0B;transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .3s}
+.float-btns{display:none !important}
+.fh-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:900;padding:9px max(12px,calc((100% - 760px)/2 + 5%)) calc(9px + env(safe-area-inset-bottom,0px)) max(16px,calc((100% - 760px)/2 + 5%));background:linear-gradient(90deg,rgba(15,30,60,.98),rgba(26,48,96,.98));border-top:2px solid #F59E0B;transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .3s}
 .fh-bar.gizli{transform:translateY(110%);opacity:0;pointer-events:none}
 .fh-bar-t{display:flex;flex-direction:column;gap:3px}
 .fh-bar-t span{font:700 .62rem/1 'Inter',system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.65)}
@@ -207,7 +213,6 @@ input:focus-visible+.fh-kutu{outline:3px solid rgba(217,119,6,.45);outline-offse
 .fh-bar-git svg{width:16px;height:16px}
 body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .gt-cerez{bottom:calc(78px + env(safe-area-inset-bottom,0px)) !important}
-}
 @media print{.fh-ozet,.fh-form,.fh-bar{display:none !important}}
 </style><script>(function(){
 var C={"minimum": 2000, "hizmet": {"montaj": {"ad": "Parke Montaj", "birim": "m²", "fiyat": 1}, "supurgelik": {"ad": "Süpürgelik Montaj", "birim": "m", "fiyat": 1}, "kombi": {"ad": "Parke + Süpürgelik Montaj", "birim": "m²", "fiyat": 1}, "silte": {"ad": "Şilte Serimi", "birim": "m²", "fiyat": 1}, "sokme": {"ad": "Parke Sökme", "birim": "m²", "fiyat": 1}, "atik": {"ad": "Atık Götürme", "birim": "m²", "fiyat": 50}, "kapi": {"ad": "Kapı Altı Kesme", "birim": "adet", "fiyat": 1}}, "sekil": {"duz": {"ad": "Düz", "carpan": 1}, "balik": {"ad": "Balıksırtı", "carpan": 1}, "macar": {"ad": "Macar", "carpan": 1}}, "esya_m2": 1, "kat": {"giris": {"ad": "Giriş / bahçe katı", "carpan": 1}, "k1": {"ad": "1. kat", "carpan": 1}, "k2": {"ad": "2. kat", "carpan": 1}, "k3": {"ad": "3. kat", "carpan": 1}, "k4": {"ad": "4. kat ve üstü", "carpan": 1}}, "asansor_varsa_kat_carpani_yok": true},WA='905446529486',f=document.getElementById('fh');if(!f)return;
@@ -222,10 +227,13 @@ function hz(k){var c=q('input[name="hz"][value="'+k+'"]',f);return !!(c&&c.check
 function miktar(x,b){return NF1.format(x)+' '+b}
 var alan=q('#fh-alan'),oda=q('#fh-oda'),kapi=q('#fh-kapi'),supm=q('#fh-supm');
 
+function alanHam(){return sayi(alan)}
+function alanDurum(){var a=alanHam();return !a?'bos':a<10?'az':a>200?'cok':'ok'}
+function alanGecerli(){return alanDurum()==='ok'?alanHam():0}
 function supTahmin(A,N,K){if(!A)return 0;N=Math.max(1,N||1);var c=N*4*Math.sqrt(A/N)-(K||N)*0.9;return Math.max(1,Math.ceil(c))}
 
 function hesap(){
-  var A=sayi(alan),N=tam(oda),H=C.hizmet,s={kalem:[],not:[],A:A,N:N};
+  var A=alanGecerli(),N=tam(oda),H=C.hizmet,s={kalem:[],not:[],A:A,N:N};
   var mon=hz('montaj'),sup=hz('supurgelik'),kombi=mon&&sup,sk=C.sekil[sec('sekil')||'duz'];
   function ekle(ad,mik,birim,fiyat,alt){if(mik>0)s.kalem.push({ad:ad,mik:mik,birim:birim,tutar:Math.round(mik*fiyat),alt:alt||''})}
   var alanGerek=false;
@@ -252,7 +260,11 @@ function hesap(){
   return s;
 }
 
-function goster(){
+function kilit(){var cok=alanDurum()==='cok';q('#fh-ozel').hidden=!cok;
+  qa('.fh-adim',f).slice(1).concat([q('#fh-ozet'),q('#fh-bar')]).forEach(function(el){el.classList.toggle('fh-kilit',cok);if(cok)el.setAttribute('inert','');else el.removeAttribute('inert')});
+  var u=q('.fh-uyari-alan');if(u&&alanDurum()!=='az')u.remove();return cok}
+function azUyar(){var ak=q('[data-alan="alan"]');if(alanDurum()==='az'&&!q('.fh-uyari-alan',ak)&&!ak.classList.contains('hata')){var p=document.createElement('p');p.className='fh-uyari-alan';p.textContent='Minimum 10 m\u00B2 girmelisiniz.';ak.appendChild(p)}}
+function goster(){kilit();
   var mon=hz('montaj'),sup=hz('supurgelik');
   qa('[data-detay]',f).forEach(function(d){d.hidden=!hz(d.getAttribute('data-detay'))});
   q('#fh-sup-uzun').hidden=mon&&sup;
@@ -265,6 +277,7 @@ function goster(){
 function ciz(){
   goster();var s=hesap(),h='';
   s.kalem.forEach(function(k){h+='<div class="fh-satir"><span>'+k.ad+'<small>'+miktar(k.mik,k.birim)+(k.alt?' \u00B7 '+k.alt:'')+'</small></span><span>'+tl(k.tutar)+'</span></div>'});
+  if(!h&&alanDurum()==='az')h='<p class="fh-bos">Fiyat i\u00E7in en az 10 m\u00B2 girin.</p>';
   if(!h){var bos=!q('input[name="hz"]:checked',f)?'Fiyat\u0131 g\u00F6rmek i\u00E7in toplam alan\u0131 girip hizmet se\u00E7in.':(s.alanGerek&&!s.A?'Fiyat\u0131 g\u00F6rmek i\u00E7in toplam alan\u0131 girin.':'Fiyat\u0131 g\u00F6rmek i\u00E7in se\u00E7ti\u011Finiz hizmetin miktar\u0131n\u0131 girin.');h='<p class="fh-bos">'+bos+'</p>'}
   else if(s.alanGerek&&!s.A)h+='<p class="fh-bos">Metrekareye ba\u011Fl\u0131 kalemler i\u00E7in toplam alan\u0131 girin.</p>';
   q('#fh-satirlar').innerHTML=h;
@@ -280,7 +293,7 @@ function denetle(){
   hataTemizle();var s=hesap(),E=[];
   function hata(ad,msg){var k=q('[data-alan="'+ad+'"]',f);if(!k)return;k.classList.add('hata');var p=document.createElement('p');p.className='fh-hata';p.textContent=msg;k.appendChild(p);E.push(k)}
   if(!q('input[name="hz"]:checked',f))hata('hz','En az bir hizmet se\u00E7in.');
-  if(s.alanGerek&&!s.A)hata('alan','Toplam alan\u0131 girin.');
+  if(alanDurum()==='az')hata('alan','Minimum 10 m\u00B2 girmelisiniz.');else if(s.alanGerek&&!s.A)hata('alan','Toplam alan\u0131 girin.');
   if(hz('supurgelik')&&!hz('montaj')){if(sec('supuz')==='metre'&&!sayi(supm))hata('supm','S\u00FCp\u00FCrgelik uzunlu\u011Funu girin.');if(sec('supuz')!=='metre'&&!tam(oda))hata('fh-oda','Tahmin i\u00E7in oda say\u0131s\u0131n\u0131 girin.')}
   if(hz('kapi')&&!tam(kapi))hata('fh-kapi','Kap\u0131 say\u0131s\u0131n\u0131 girin.');
   if(!q('#fh-urun-adim').hidden&&!sec('urun'))hata('urun','Bir se\u00E7enek i\u015Faretleyin.');
@@ -318,6 +331,7 @@ function ozetGizle(){if(!q('.hata',f))q('#fh-hata-ozet').hidden=true}
 f.addEventListener('input',function(e){var k=e.target.closest('.fh-k.hata,.fh-adim.hata');if(k){k.classList.remove('hata');var p=q('.fh-hata',k);if(p)p.remove()}ozetGizle();ciz()});
 f.addEventListener('change',function(e){var k=e.target.closest('.hata');if(k){k.classList.remove('hata');var p=q('.fh-hata',k);if(p)p.remove()}ozetGizle();ciz()});
 f.addEventListener('click',function(e){var b=e.target.closest('[data-adim]');if(!b)return;var i=b.parentNode.querySelector('input'),v=(parseInt(i.value,10)||0)+parseInt(b.getAttribute('data-adim'),10);i.value=Math.max(0,Math.min(99,v));i.dispatchEvent(new Event('input',{bubbles:true}))});
+alan.addEventListener('blur',azUyar);alan.addEventListener('change',azUyar);
 var tr=q('#fh-tarih');if(tr){var g=new Date();tr.min=g.getFullYear()+'-'+('0'+(g.getMonth()+1)).slice(-2)+'-'+('0'+g.getDate()).slice(-2)}
 q('#fh-gonder').addEventListener('click',function(e){var E=denetle();
   if(E.length){e.preventDefault();e.stopImmediatePropagation();q('#fh-hata-ozet').hidden=false;E[0].scrollIntoView({behavior:'smooth',block:'center'});var i=q('input:not([type=radio]):not([type=checkbox]),textarea',E[0]);if(i)setTimeout(function(){i.focus({preventScroll:true})},350);return}

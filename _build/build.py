@@ -754,7 +754,7 @@ _fh_link = '<a href="/landing/laminat-parke.html">Laminat Parke</a>' + "".join(
 _fh_yol = D.PARKE_FIYAT_URL.lstrip("/")
 _fh = sayfa(_fh_yol, "Laminat Parke Fiyat Hesapla — %s" % F["ad"],
             "Laminat parke montajı, söküm, süpürgelik, şilte ve ek işler için size özel net fiyatı hesaplayın, teklifinizi WhatsApp'tan gönderin.",
-            FH.govde(F["wa"], IKON_WA, _fh_link), None, wa_metin="Merhaba, laminat parke fiyatı hakkında bilgi almak istiyorum.", uyari=None, noindex=True, bar=False)
+            FH.govde(F["wa"], IKON_WA, _fh_link, F["tel"], F["tel_kisa"], IKON_TEL), None, wa_metin="Merhaba, laminat parke fiyatı hakkında bilgi almak istiyorum.", uyari=None, noindex=True, bar=False)
 _fh = _fh.replace(SITE + "/og-image.jpg", SITE + "/assets/parke/parke-og.jpg").replace("<body data-gt-wa=", '<body data-gt-etiket="Ücretsiz Keşif" data-gt-wa=', 1)
 yaz(_fh_yol, _fh)
 
