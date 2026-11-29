@@ -78,7 +78,7 @@
       var bar = el('div', 'gt-bar');
       bar.setAttribute('role', 'complementary');
       bar.setAttribute('aria-label', T('Hızlı iletişim', 'Quick contact'));
-      bar.appendChild(el('span', 'gt-bar-acil', T('7/24 Acil Servis', '24/7 Emergency')));
+      bar.appendChild(el('span', 'gt-bar-acil', body.getAttribute('data-gt-etiket') || T('7/24 Acil Servis', '24/7 Emergency')));
       var t = el('a', 'gt-bar-tel'); t.href = 'tel:' + GT.tel; t.innerHTML = IKON_TEL + '<span>' + T('Hemen Ara', 'Call now') + '</span>';
       var wa = el('a', 'gt-bar-wa'); wa.href = waLink(body.getAttribute('data-gt-wa')); wa.target = '_blank'; wa.rel = 'noopener'; wa.innerHTML = IKON_WA + '<span>WhatsApp</span>';
       bar.appendChild(t); bar.appendChild(wa);

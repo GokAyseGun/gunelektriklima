@@ -276,14 +276,14 @@ BRANS = {
         "h1": ["Laminat Parke,", "Montaj &amp; Söküm,", "Süpürgelik &amp; Şilte,", "Ücretsiz Keşif."],
         "sub": "Kartelalarımızdan seçin, ürünü mağazadan biz getirelim ya da kendi aldığınız parkeyi döşeyelim. Eski zemini söker, şilteyi serer, parkeyi düzgün döşer, süpürgeliğini takıp temiz teslim ederiz.",
         "svc_h2": "Zeminden Süpürgeliğe<br>Tek Ekipte",
-        "svc_desc": "Söküm, şilte, montaj ve süpürgelik aynı ekipten. Bir paneli tıklayın, detayları görün.",
+        "svc_desc": "Söküm, şilte, montaj ve süpürgelik aynı ekipten. Keşifte ışığı, genişliği, yüksekliği, mobilya ve duvar renklerini birlikte değerlendirerek mimari destek de veriyoruz. Bir paneli tıklayın, detayları görün.",
         "paneller": [
             ("floor", "Laminat Parke Montajı", "Her kalınlık ve sınıfta laminat parke döşeme.", "Duvar kenarında genleşme payı, sıraları kaydırmalı döşeme, kapı altı kesimi ve eşik profilleriyle düzgün ve sessiz bir zemin.", "montaj"),
             ("pry", "Eski Zemin Söküm", "Parke, laminat, halı ve PVC söküm.", "Zemin kırmayı gerektirmeyen her kaplamayı sökeriz. Söküm atığının taşınması istenirse ayrıca ücretlendirilir."),
             ("skirting", "Süpürgelik", "MDF, PVC, lake ve ahşap süpürgelik montajı.", "Her çeşit süpürgeliği takıyoruz; parke işi olmadan tek başına süpürgelik işi de alıyoruz. Köşe birleşimleri gönyesinde kesilir."),
             ("layers", "Şilte &amp; Ek İşler", "Şilte, nem bariyeri, eşik ve geçiş profili.", "Ses ve nem için uygun şilte, nem bariyeri, eşik ve geçiş profilleri, kapı altı kesimi. Ek işler ayrıca fiyatlandırılır.", "silte"),
             ("palette", "Kartelayla Ürün Seçimi", "Kartelalardan seçin, ürünü biz getirelim.", "Elimizdeki kartelalarla renk ve modeli evinizde seçersiniz; ürünü mağazadan alıp getiririz. İsterseniz kendi aldığınız ürünü de döşeriz."),
-            ("ruler", "Ücretsiz Keşif &amp; Teklif", "Yerinde ölçü, zemin kontrolü ve net teklif.", "Metrekareyi ölçer, zeminin parkeye uygun olup olmadığını kontrol eder, net teklifi veririz. Zemin düzeltme (şap, tesviye) yapmıyoruz."),
+            ("ruler", "Keşif &amp; Mimari Destek", "Ücretsiz keşif; renk, desen ve döşeme yönü önerisi.", "Keşifte yalnızca metrekareyi ölçmeyiz. Keşifte odanın ışığını, genişliğini ve yüksekliğini, mobilyalarınızı ve duvar renklerinizi birlikte değerlendirir; mekâna en çok yakışacak renk, desen ve döşeme yönünü önererek mimari destek sağlarız. Ardından kalem kalem net teklifi veririz. Zemin düzeltme (şap, tesviye) hizmetimiz yoktur; zeminin parkeye uygunluğunu keşif sonunda size bildiriyoruz."),
         ],
         "neden": [
             {"kpi": ("Yıllık Tecrübe", "15", "+", "15+", "2010'dan bu yana montaj ve teknik işlerde.", "Her yıl büyüyen ekip", 78),
@@ -306,7 +306,7 @@ BRANS = {
              "<p><strong>Ortaca laminat parke</strong>, <strong>Dalyan parke montajı</strong>, <strong>Dalaman parke ustası</strong> ve <strong>Köyceğiz süpürgelik montajı</strong> için arayabilirsiniz.</p>"
              "<p>Hizmetlerimiz: laminat parke döşeme, parke montajı, eski parke sökümü, laminat söküm, halı söküm, PVC kaplama söküm, süpürgelik montajı, MDF süpürgelik, PVC süpürgelik, lake süpürgelik, ahşap süpürgelik, şilte serme, nem bariyeri, eşik profili, geçiş profili, kapı altı kesimi, kartelayla ürün seçimi ve ürün temini.</p>"),
             ("cy", "Montajdan Önce Bilmeniz Gerekenler",
-             "<ul><li>Laminat parke düz, kuru ve sağlam bir zemine döşenir; zemin düzeltme (şap, tesviye) yapmıyoruz, zeminin uygunluğunu keşifte kontrol ederiz</li>"
+             "<ul><li>Laminat parke düz, kuru ve sağlam bir zemine döşenir. Zemin düzeltme (şap, tesviye) hizmetimiz yoktur; zeminin parkeye uygunluğunu keşif sonunda size bildiriyoruz.</li>"
              "<li>Kutular döşemeden önce bir süre odada bekletilirse parke ortama alışır</li>"
              "<li>Söküm, şilte, eşik profili ve atık taşıma ayrıca fiyatlandırılır; teklifte kalem kalem yazarız</li>"
              "<li>Ürünü kendiniz alacaksanız metrekareye yüzde 5–10 fire payı eklemenizi öneririz</li></ul>"),

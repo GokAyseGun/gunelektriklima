@@ -405,7 +405,7 @@ KAPANAN = {
 }
 
 # ── Laminat parke (2026-11) ───────────────────────────────────────────────
-UYARI["parke"] = "<strong>Keşif ve teklif ücretsiz.</strong> Zemin düzeltme (şap, tesviye) yapmıyoruz; zeminin parkeye uygunluğunu keşifte kontrol ederiz."
+UYARI["parke"] = "<strong>Keşif ve teklif ücretsiz.</strong> Zemin düzeltme (şap, tesviye) hizmetimiz yoktur; zeminin parkeye uygunluğunu keşif sonunda size bildiriyoruz."
 PARKE_FIYAT_URL = "/landing/laminat-parke-fiyat.html"
 TUR["parke"] = {
     "baslik": "Laminat Parke", "h2": "Laminat Parke Hizmetleri", "hizmet_adi": "laminat parke ustası", "schema": "HomeAndConstructionBusiness",
@@ -419,7 +419,7 @@ TUR["parke"] = {
         ("Süpürgelik", "MDF, PVC, lake ve ahşap; parkeyle birlikte ya da tek başına.", ""),
         ("Şilte ve Ek İşler", "Şilte, nem bariyeri, eşik ve geçiş profili, kapı altı kesimi.", ""),
         ("Kartelayla Ürün Seçimi", "Kartelalardan evinizde seçin, ürünü mağazadan biz getirelim.", ""),
-        ("Ücretsiz Keşif ve Teklif", "Yerinde ölçü, zemin kontrolü ve kalem kalem net teklif.", ""),
+        ("Ücretsiz Keşif ve Mimari Destek", "Işık, genişlik, yükseklik, mobilya ve duvar renklerine göre renk, desen ve döşeme yönü önerisi; ardından net teklif.", ""),
     ],
     "fiyatlar": [],
     "isler": {
@@ -432,7 +432,8 @@ TUR["parke"] = {
 SSS["parke"] = [
     ("Laminat parkeyi siz mi alıyorsunuz?", "İki yolu da yapıyoruz. Ürünü kendiniz alabilirsiniz ya da elimizdeki kartelalardan seçtiğiniz ürünü mağazadan alıp getiririz; montajı biz yaparız."),
     ("Eski zemini söküyor musunuz?", "Evet. Eski parke, laminat, halı ve PVC gibi zemin kırmayı gerektirmeyen her kaplamayı sökeriz. Söküm atığının taşınması ayrıca ücretlendirilir."),
-    ("Zemin düzeltme (şap, tesviye) yapıyor musunuz?", "Hayır, zemin düzeltme yapmıyoruz. Laminat parke düz, kuru ve sağlam bir zemine döşenir; zeminin uygun olup olmadığını keşifte kontrol eder, size açıkça söyleriz."),
+    ("Zemin düzeltme (şap, tesviye) yapıyor musunuz?", "Zemin düzeltme (şap, tesviye) hizmetimiz yoktur. Laminat parke düz, kuru ve sağlam bir zemine döşenir; zeminin parkeye uygunluğunu keşif sonunda size bildiriyoruz."),
+    ("Renk ve model seçiminde yardımcı oluyor musunuz?", "Evet. Keşifte odanın ışığını, genişliğini ve yüksekliğini, mobilyalarınızı ve duvar renklerinizi birlikte değerlendirir; mekâna en çok yakışacak renk, desen ve döşeme yönünü önererek mimari destek sağlarız."),
     ("Sadece süpürgelik taktırabilir miyim?", "Evet. MDF, PVC, lake ve ahşap dahil her çeşit süpürgeliği takıyoruz; parke işi olmadan tek başına süpürgelik işi de alıyoruz."),
     ("Fiyatı nasıl öğrenebilirim?", "Fiyat Listeleri sayfamıza bakabilir ya da ücretsiz keşif isteyebilirsiniz. Şilte, eşik profili ve atık taşıma gibi ek işler ayrıca fiyatlandırılır; teklifte kalem kalem yazarız."),
     "sure", "garanti", "kesif", "mahalle",
