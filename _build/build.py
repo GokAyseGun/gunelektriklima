@@ -227,8 +227,8 @@ def cta(wa_metin):
 
 def kahraman(rozet, h1a, h1b, ozet, wa_metin, ek="", pk=False):
     if pk:  # parke: 2-1-1 düğme dizilimi (arama + WhatsApp / Fiyat Listeleri / Gün Teknik)
-        dugme = ('<div class="pk-btns pk-r gt-r"><a href="tel:%s" class="btn-tel">%s %s</a><a href="%s" class="btn-wa" target="_blank" rel="noopener">%s WhatsApp</a>%s%s</div>' % (
-            F["tel"], IKON_TEL, "Bizi Arayın", wa_href(wa_metin), IKON_WA, PK_FIYAT_BTN % "", gt_buton()))
+        dugme = ('<div class="pk-btns pk-r gt-r"><a href="%s" class="btn-wa" target="_blank" rel="noopener">%s WhatsApp</a><a href="tel:%s" class="btn-tel">%s %s</a>%s%s</div>' % (
+            wa_href(wa_metin), IKON_WA, F["tel"], IKON_TEL, "Bizi Arayın", PK_FIYAT_BTN % "", gt_buton()))
         return """<section class="hero">
   %s
   <div class="hero-inner">
@@ -343,6 +343,11 @@ PK_CSS = kucult("""
 #s-hero div:has(>.pk-fiyat-btn)>.pk-fiyat-btn,.pk-btns>.pk-fiyat-btn{grid-column:1/-1;order:2;font-size:1.3rem;padding:1.15rem 1rem;letter-spacing:.08em;box-shadow:0 12px 30px rgba(180,83,9,.38),0 0 0 4px rgba(217,119,6,.14)}
 #s-hero div:has(>.pk-fiyat-btn)>.gt-git,#s-hero div:has(>.pk-fiyat-btn)>.bgh{grid-column:span 2;order:3;padding:.7rem .45rem !important;font-size:.76rem !important;line-height:1.25;gap:6px;min-height:46px}
 .pk-btns>.gt-git{grid-column:1/-1;order:3}
+#s-hero div:has(>.pk-fiyat-btn)>.bmg,.pk-btns>.btn-wa{background:linear-gradient(135deg,#25D366,#16A34A) !important;border:0 !important;color:#fff !important;font-weight:700;box-shadow:0 10px 24px rgba(22,163,74,.32)}
+#s-hero div:has(>.pk-fiyat-btn)>.bcy,.pk-btns>.btn-tel{background:linear-gradient(135deg,#1E3A8A,#0F1E3C) !important;border:0 !important;color:#fff !important;font-weight:700;box-shadow:0 10px 24px rgba(15,30,60,.30)}
+#s-hero div:has(>.pk-fiyat-btn)>.bmg svg,#s-hero div:has(>.pk-fiyat-btn)>.bcy svg,.pk-btns>.btn-wa svg,.pk-btns>.btn-tel svg{color:#fff;fill:currentColor}
+#s-hero div:has(>.pk-fiyat-btn)>.bcy svg,.pk-btns>.btn-tel svg{fill:none;stroke:#fff}
+#s-hero div:has(>.pk-fiyat-btn)>.bmg:hover,#s-hero div:has(>.pk-fiyat-btn)>.bcy:hover,.pk-btns>.btn-wa:hover,.pk-btns>.btn-tel:hover{transform:translateY(-2px);filter:brightness(1.06)}
 #s-hero div:has(>.pk-fiyat-btn){align-items:stretch !important}
 #s-hero div:has(>.pk-fiyat-btn)>*{display:flex !important;align-items:center}
 @media(max-width:600px){#s-hero div:has(>.pk-fiyat-btn)>.gt-git,#s-hero div:has(>.pk-fiyat-btn)>.bgh{font-size:.72rem !important;padding:.6rem .35rem !important}
