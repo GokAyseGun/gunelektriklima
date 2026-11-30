@@ -296,8 +296,8 @@ CSS = """
 .fh-hata-ozet{margin:10px 0 0;font-size:.82rem;font-weight:600;color:#DC2626;text-align:center}
 .fh-alt{margin:14px 0 0;font-size:.74rem;line-height:1.55;color:#64748B}
 .fh-hero-btn{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
-.fh-ara-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;text-decoration:none;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:rgba(47,90,168,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff !important;font:700 .86rem 'Inter',system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 18px rgba(47,90,168,.22)}
-.fh-ara-btn svg{width:15px;height:15px;stroke:#fff;fill:none}
+.fh-ara-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 12px;text-decoration:none;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:rgba(47,90,168,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff !important;font:700 .78rem 'Inter',system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 14px rgba(47,90,168,.22)}
+.fh-ara-btn svg{width:13px;height:13px;stroke:#fff;fill:none}
 .fh-bizi{background:rgba(217,119,6,.86)}
 .fh-m{position:fixed;inset:0;z-index:2100;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,30,60,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 @media(min-width:620px){.fh-m{align-items:center;padding:20px}}
@@ -460,7 +460,7 @@ function hesap(){
     if(sup){s.supOto=supm.dataset.elle!=='1';ekle(H.supurgelik.ad,sayi(supm),'m',H.supurgelik.fiyat,s.supOto?'Tahmini uzunluk':'')}
   }
   if(mon&&isa('fh-silte')){ag=true;ekle(H.silte.ad,A,'m²',H.silte.fiyat)}
-  if(hz('sokme')){ag=true;var mv=sec('mevcut');ekle(H.sokme.ad,A,'m²',H.sokme.fiyat*(C.mevcut[mv]||1),mv?'Mevcut: '+mv:'');
+  if(hz('sokme')){ag=true;var mv=sec('mevcut');ekle(H.sokme.ad,A,'m²',H.sokme.fiyat*(C.mevcut[mv]||1),mv?'Mevcut: '+secAd('mevcut'):'');
     if(isa('fh-atik'))ekle(H.atik.ad,A,'m²',H.atik.fiyat)}
   if(hz('kapi'))ekle(H.kapi.ad,tam(kapi),'adet',H.kapi.fiyat);
   if(sec('esya')==='tasima'){ag=true;ekle('Eşya taşıma',A,'m²',C.esya_m2)}
@@ -585,12 +585,12 @@ function mesaj(){
   if(s.indirim>0){L.push('Liste fiyatı: '+tl(s.liste));L.push('*Fırsat fiyatı: '+tl(s.firsat)+'*')}else L.push('*Toplam: '+tl(s.firsat)+'*');
   var bt=tam(q('#fh-butce'));if(bt)L.push('*Bütçem: '+tl(bt)+'*');
   L.push('');
-  if(hz('montaj')&&sec('zemin'))L.push('Alttaki zemin: '+sec('zemin'));
-  if(hz('supurgelik')&&sec('suptur'))L.push('Süpürgelik türü: '+sec('suptur'));
+  if(hz('montaj')&&sec('zemin'))L.push('Alttaki zemin: '+secAd('zemin'));
+  if(hz('supurgelik')&&sec('suptur'))L.push('Süpürgelik türü: '+secAd('suptur'));
   if(!q('#fh-urun-adim').hidden&&sec('urun'))L.push('Ürün: '+secAd('urun'));
-  if(sec('mekan'))L.push('Mekân: '+sec('mekan'));
+  if(sec('mekan'))L.push('Mekân: '+secAd('mekan'));
   if(sec('esya'))L.push('Eşya: '+secAd('esya'));
-  var z=sec('zaman');if(z)L.push('Zaman: '+(z==='tarih'?(q('#fh-tarih').value?q('#fh-tarih').value.split('-').reverse().join('.'):'Belirli bir tarih'):z));
+  var z=sec('zaman');if(z)L.push('Zaman: '+(z==='tarih'?(q('#fh-tarih').value?q('#fh-tarih').value.split('-').reverse().join('.'):'Belirli bir tarih'):secAd('zaman')));
   var n=q('#fh-not').value.trim();if(n)L.push('Not: '+n);
   if(ODALAR.length){L.push('','*Oda ölçüleri:*');ODALAR.forEach(function(o){L.push('• '+o.ad+': '+NF1.format(o.alan)+' m² ('+o.ozet+')')})}
   if(isa('fh-renk'))L.push('','Ücretsiz renk denemesi istiyorum, oda fotoğraflarını bu mesajın ardından gönderiyorum.');
@@ -630,7 +630,7 @@ function teklifGonder(m){var P=paket(m);
 /* numara yazılınca (gönderilmese de) bildirim */
 var telInp=q('#fh-tel'),telZ=0,telGiden={};
 function telTam(r){return (r.length===10&&/^[2-5]/.test(r))||(r.length===11&&r[0]==='0')||(r.length===12&&r.slice(0,2)==='90')}
-function telKontrol(){var t=telInp.value.replace(/[^0-9+]/g,''),r=t.replace(/\D/g,'');if(BEN||!telTam(r)||telGiden[r])return;telGiden[r]=1;
+function telKontrol(){var t=telInp.value.replace(/[^0-9+]/g,''),r=t.replace(/\D/g,'');if(BEN||!(telTam(r)||(/^(\+|00)/.test(t)&&r.length>=11&&r.length<=15))||telGiden[r])return;telGiden[r]=1;
   var P=paket('');delete P.mesaj;P.tel=t;erp('numara',P)}
 telInp.addEventListener('input',function(){clearTimeout(telZ);var r=telInp.value.replace(/\D/g,'');telZ=setTimeout(telKontrol,telTam(r)?700:2500)});telInp.addEventListener('blur',telKontrol);
 

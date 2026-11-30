@@ -410,7 +410,7 @@ PARKE_FIYAT_URL = "/landing/laminat-parke-fiyat.html"
 TUR["parke"] = {
     "baslik": "Laminat Parke", "h2": "Laminat Parke Hizmetleri", "hizmet_adi": "laminat parke ustası", "schema": "HomeAndConstructionBusiness",
     "title_ek": "Montaj, Söküm, Süpürgelik", "uyari": "parke",
-    "rozet": "Ücretsiz keşif · {ye} {sure} içinde",
+    "rozet": "Ücretsiz Görselleştirme ve Projelendirme",
     "wa": "Merhaba, {ad} laminat parke için ücretsiz keşif istiyorum.",
     "ozet": "{de} laminat parke montajı, eski zemin söküm, süpürgelik ve şilte uygulaması. Kartelalardan seçin, ürünü biz getirelim; keşif ve teklif ücretsiz.",
     "kartlar": [

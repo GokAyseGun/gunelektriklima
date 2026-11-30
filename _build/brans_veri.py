@@ -271,10 +271,10 @@ BRANS = {
     "parke": {
         "title": "Laminat Parke Montajı, Söküm, Süpürgelik | Ortaca, Dalyan, Dalaman, Köyceğiz — Gün Teknik",
         "desc": "Ortaca, Dalyan, Dalaman ve Köyceğiz'de laminat parke montajı, eski zemin söküm, süpürgelik ve şilte uygulaması. Kartelalardan seçin, ürünü biz getirelim. Keşif ve teklif ücretsiz.",
-        "schema": "HomeAndConstructionBusiness", "uyari": "parke", "en": None,
+        "schema": "HomeAndConstructionBusiness", "uyari": "parke", "en": "landing/laminat-parke-en.html",
         "wa": "Merhaba, laminat parke için ücretsiz keşif istiyorum.",
         "h1": ["Laminat Parke,", "Montaj &amp; Söküm,", "Süpürgelik &amp; Şilte,", "Ücretsiz Keşif."],
-        "sub": "Kartelalarımızdan seçin, ürünü mağazadan biz getirelim ya da kendi aldığınız parkeyi döşeyelim. Eski zemini söker, şilteyi serer, parkeyi düzgün döşer, süpürgeliğini takıp temiz teslim ederiz.",
+        "sub": "Kartelalarımızdan seçin, ürünü mağazadan biz getirelim ya da kendi aldığınız parkeyi döşeyelim. Ücretsiz görselleştirme hizmetimizle evinizin bitmiş hâlini işe başlamadan önce görün.",
         "svc_h2": "Zeminden Süpürgeliğe<br>Tek Ekipte",
         "svc_desc": "Söküm, şilte, montaj ve süpürgelik aynı ekipten. Keşifte ışığı, genişliği, yüksekliği, mobilya ve duvar renklerini birlikte değerlendirerek mimari destek de veriyoruz. Bir paneli tıklayın, detayları görün.",
         "paneller": [

@@ -402,6 +402,100 @@ PK_CSS = kucult("""
 
 
 # Mobilde hero ilk ekranı doldurur: başlık büyür ama düğmeler ekranın içinde kalır; görsel ekranın hemen altından başlar
+# ── Parke teması: sistem fontu (font dosyası yüklenmez), koyu ceviz + ahşap doku, ay adlı indirim bandı ──
+SISTEM_FONT = "system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif"
+CEVIZ = "62,42,31"
+AYLAR_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+PK_TEMA_CSS = kucult("""
+body.pk-tema{--fd:%(f)s;font-family:%(f)s}
+body.pk-tema h1,body.pk-tema h2,body.pk-tema h3,body.pk-tema .hero-h1,body.pk-tema .sec-h2{letter-spacing:-.025em}
+body.pk-tema .sec-h2{font-size:clamp(1.7rem,6.2vw,2.6rem);line-height:1.1}
+body.pk-tema .hero-h1{line-height:1.02}
+body.pk-tema .hero-badge{letter-spacing:.07em}
+body.pk-tema .gt-bar,body.pk-tema .fh-bar{background-image:url(/assets/parke/doku.webp) !important;background-size:1200px 200px !important;background-position:center !important}
+body.pk-tema .fh-toplam{background:rgba(%(c)s,.66) url(/assets/parke/doku.webp) center/1200px 200px !important}
+body.pk-tema .fh-ara-btn:not(.fh-bizi){background:rgba(%(c)s,.72) url(/assets/parke/doku.webp) center/1200px 200px}
+body.pk-tema #s-hero div:has(>.pk-fiyat-btn)>.bcy,body.pk-tema .pk-btns>.btn-tel{background:rgba(%(c)s,.92) url(/assets/parke/doku.webp) center/1200px 200px !important;box-shadow:0 10px 24px rgba(%(c)s,.3) !important}
+body.pk-tema nav .nav-logo{font-size:1.25rem;gap:7px;font-weight:800;letter-spacing:-.02em}
+body.pk-tema nav .nav-logo svg,body.pk-tema nav .nav-logo .nb{width:20px;height:27px}
+body.pk-tema .pk-nav-tel,body.pk-tema .nav-tel{font-size:.86rem !important;gap:5px !important;padding:0 2px !important}
+body.pk-tema .pk-nav-tel svg,body.pk-tema .nav-tel svg{width:14px !important;height:14px !important}
+body.pk-tema nav .lang-pill a{font-size:.62rem;padding:0 .26rem}
+@media(max-width:440px){body.pk-tema nav .nav-logo{font-size:1.08rem;gap:5px}body.pk-tema nav .nav-logo svg,body.pk-tema nav .nav-logo .nb{width:16px;height:22px}body.pk-tema .pk-nav-tel,body.pk-tema .nav-tel{font-size:.8rem !important}body.pk-tema .pk-nav-tel svg,body.pk-tema .nav-tel svg{display:inline-block !important;width:12px !important;height:12px !important}body.pk-tema nav .lang-pill a{padding:0 .18rem}}
+@media(max-width:350px){body.pk-tema .pk-nav-tel svg,body.pk-tema .nav-tel svg{display:none !important}}
+.pk-bant{position:absolute;top:58px;right:0;z-index:90;width:118px;height:118px;overflow:hidden;pointer-events:none}
+.pk-bant span{position:absolute;top:27px;right:-44px;width:178px;transform:rotate(45deg);background:linear-gradient(135deg,#DC2626,#B91C1C);color:#fff;text-align:center;font:800 .6rem/1 %(f)s;letter-spacing:.09em;text-transform:uppercase;padding:7px 0;box-shadow:0 4px 12px rgba(127,29,29,.35);pointer-events:auto;text-decoration:none}
+@media(max-width:899px){.pk-bant{width:104px;height:104px}.pk-bant span{top:24px;right:-42px;width:172px;font-size:.5rem;letter-spacing:.05em;padding:6px 0}body.pk-tema .h-badge{max-width:calc(100%% - 92px);letter-spacing:.1em;line-height:1.45}body.pk-tema .hero-badge{max-width:calc(100%% - 92px);white-space:normal;line-height:1.35;text-align:left}}
+@media(min-width:900px){.pk-bant{width:150px;height:150px}.pk-bant span{top:36px;right:-50px;width:220px;font-size:.7rem;padding:9px 0}}
+""" % {"f": SISTEM_FONT, "c": CEVIZ})
+
+
+def pk_bant(fiyat_url, aylar, ek):
+    ay = aylar[datetime.date.today().month - 1]
+    return ('<a class="pk-bant" href="%s"><span id="pk-bant-y">%s %s</span></a>'
+            '<script>(function(){var a=%s,e=document.getElementById("pk-bant-y");if(!e)return;var t=a[new Date().getMonth()]+" %s";if(e.textContent!==t)e.textContent=t;'
+            'var n=document.querySelector("nav");if(n){var y=n.getBoundingClientRect().bottom+scrollY;if(y>0)e.parentNode.style.top=y+"px"}})()</script>') % (
+        fiyat_url, ay, ek, json.dumps(aylar, ensure_ascii=False), ek)
+
+
+AYLAR_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+PK_EN_YOL = lambda yol: yol.replace(".html", "-en.html")
+PK_EKSIK = []
+PK_KAYIT = {}
+
+
+def pk_link_harita():
+    harita = {"/": "/index-en.html", "/landing/villa-bakim-paketi.html": "/landing/villa-maintenance-package-en.html"}
+    for ad in os.listdir(os.path.join(KOK, "landing")):
+        if ad.endswith("-en.html") and os.path.exists(os.path.join(KOK, "landing", ad.replace("-en.html", ".html"))):
+            harita["/landing/" + ad.replace("-en.html", ".html")] = "/landing/" + ad
+    for yol in ["landing/laminat-parke.html", D.PARKE_FIYAT_URL.lstrip("/")] + ["landing/" + D.DOSYA["parke"] % bk for bk in D.BOLGE]:
+        harita["/" + yol] = "/" + PK_EN_YOL(yol)
+    return harita
+
+
+def pk_en(tr_yol, h, bolge=None):
+    """Türkçe parke sayfasından İngilizcesini üretip yazar."""
+    import parke_en as PE
+    import importlib
+    import parke_en_sozluk as PS
+    en_yol = PK_EN_YOL(tr_yol)
+    fy = "/" + D.PARKE_FIYAT_URL.lstrip("/")
+    tr_bant = pk_bant(fy, AYLAR_TR, "İndirimleri") if 'class="pk-bant"' in h else ""
+    en_bant = pk_bant(PK_EN_YOL(fy), AYLAR_EN, "Deals") if tr_bant else ""
+    kayit = {} if os.environ.get("PK_CIKAR") else None
+    h2, eksik = PE.ingilizce(h, PS.SOZ, tr_yol, en_yol, SITE, pk_link_harita(), bolge, D.BOLGE.get(bolge), tr_bant, en_bant, kayit=kayit)
+    if kayit is not None:
+        PK_KAYIT[en_yol] = {k: sorted(v) for k, v in kayit.items()}
+        return
+    if "fiyat" in tr_yol:
+        assert "reklam:reklamMi()}" in h2
+        h2 = h2.replace("reklam:reklamMi()}", "reklam:reklamMi(),dil:'en'}", 1)
+    PK_EKSIK.extend((en_yol,) + x for x in eksik)
+    yaz(en_yol, h2)
+
+
+def pk_tema(h, bant=True):
+    """Parke sayfalarına tema uygular: font dosyaları kalkar, mavi → ceviz, doku ve indirim bandı."""
+    h = re.sub(r"@font-face\{[^}]*\}", "", h)
+    h = re.sub(r'<link rel="preload" href="/fonts/[^"]+" as="font"[^>]*>\n?', "", h)
+    h = re.sub(r"'(?:Inter|Barlow Condensed)',\s*", "", h)
+    h = h.replace("Inter,system-ui", "system-ui").replace("Inter,Arial", "system-ui,Arial")
+    h = h.replace("47,90,168", CEVIZ).replace("72,112,184", "96,66,48").replace("#2F5AA8", "#5A3A28")
+    for mavi, ceviz in (("#1E40AF", "#5A3A28"), ("#1D4ED8", "#7A4B2C"), ("#3B82F6", "#B4733F"), ("#2563EB", "#8B5A35"), ("#1E3A8A", "#4A2F21"),
+                        ("30,64,175", "90,58,40"), ("29,78,216", "122,75,44"), ("59,130,246", "180,115,63"), ("37,99,235", "139,90,53")):
+        h = h.replace(mavi, ceviz)
+    h = h.replace("</head>", "<style>%s</style>\n</head>" % PK_TEMA_CSS, 1)
+    h = h.replace("<body ", '<body class="pk-tema" ', 1)
+    # kapalı menü odak almasın (erişilebilirlik)
+    h = h.replace('<div class="nav-drawer" id="navDrawer" aria-hidden="true">', '<div class="nav-drawer" id="navDrawer" aria-hidden="true" inert>', 1)
+    h = h.replace("drawer.setAttribute('aria-hidden', String(!menuOpen));", "drawer.setAttribute('aria-hidden', String(!menuOpen));drawer.inert=!menuOpen;")
+    h = h.replace("drawer.setAttribute('aria-hidden','true');", "drawer.setAttribute('aria-hidden','true');drawer.inert=true;")
+    if bant:
+        h = re.sub(r"(<body[^>]*>)", lambda m: m.group(1) + pk_bant("/" + D.PARKE_FIYAT_URL.lstrip("/"), AYLAR_TR, "İndirimleri"), h, count=1)
+    return h
+
+
 PK_HERO_JS = """<script>(function(){if(!matchMedia('(max-width:1099px)').matches)return;
 var h=document.querySelector('#s-hero .hero-h1'),sub=document.querySelector('#s-hero .hero-sub'),f=document.querySelector('#s-hero .pk-hero'),b=f&&f.previousElementSibling,w=-1;
 if(!h||!f||!b)return;function alt(el){var y=el.offsetHeight,e=el;while(e){y+=e.offsetTop;e=e.offsetParent;}return y;}
@@ -502,12 +596,15 @@ for tur_k, tur in D.TUR.items():
                      {"@type": "ListItem", "position": 1, "name": "Ana Sayfa", "item": SITE + "/"},
                      {"@type": "ListItem", "position": 2, "name": D.GENEL_AD[tur_k], "item": SITE + "/landing/" + GENEL[tur_k]},
                      {"@type": "ListItem", "position": 3, "name": ad, "item": SITE + "/" + yol}]}]
-        en_var = os.path.exists(os.path.join(KOK, en))
+        en_var = os.path.exists(os.path.join(KOK, en)) or pk
         html_ = sayfa(yol, title, desc, govde, graph, en=en if en_var else None, wa_metin=wa_m, uyari=tur.get("uyari", tur_k))
         if pk:
+            html_ = pk_tema(html_)
             html_ = html_.replace(SITE + "/og-image.jpg", SITE + "/assets/parke/parke-og.jpg").replace("ortalama ulaşım süremiz. 7/24 arayabilirsiniz.", "ortalama ulaşım süremiz. Keşif randevusu için arayabilirsiniz.").replace("<body data-gt-wa=", '<body data-gt-etiket="Ücretsiz Keşif" data-gt-wa=', 1)
         yaz(yol, html_)
-        URETILEN.append((yol, en if en_var else None, "0.8"))
+        if pk:
+            pk_en(yol, html_, b_k)
+        URETILEN.append((yol, en if (en_var or pk) else None, "0.8"))
 
 # ── Branş genel siteleri (eski ana sayfanın tek branşlı hâli) ─────────────
 BRANS_SABLON = oku("_build/templates/brans.html")
@@ -679,7 +776,7 @@ for k, B in BV.BRANS.items():
         h_ = h_.replace(a_, b_)
     if pk:  # parkede acil hizmet yok: 7/24 ve acil ifadeleri keşif ve randevuya çevrilir
         h_ = h_.replace(SITE + "/og-image.jpg", SITE + "/assets/parke/parke-og.jpg")
-        for a_, b_ in (('<span class="h-dot" aria-hidden="true"></span>7/24 Acil Hizmet', '<span class="h-dot" aria-hidden="true"></span>Ücretsiz Keşif ve Teklif'),
+        for a_, b_ in (('<span class="h-dot" aria-hidden="true"></span>7/24 Acil Hizmet', '<span class="h-dot" aria-hidden="true"></span>Ücretsiz Görselleştirme ve Projelendirme'),
                        ('<div class="stat-n mg">7/24</div>\n      <div class="stat-l">Acil Servis</div>',
                         '<div class="stat-n mg" style="font-size:1.4rem;letter-spacing:-.03em;">Ücretsiz</div>\n      <div class="stat-l">Keşif ve Teklif</div>'),
                        ('<div class="sec-tag mg" style="justify-content:center;">Acil Servis</div>', '<div class="sec-tag mg" style="justify-content:center;">Keşif Randevusu</div>'),
@@ -758,9 +855,11 @@ _fh_link = '<a href="/landing/laminat-parke.html">Laminat Parke</a>' + "".join(
 _fh_yol = D.PARKE_FIYAT_URL.lstrip("/")
 _fh = sayfa(_fh_yol, "Laminat Parke Fiyat Hesapla — %s" % F["ad"],
             "Laminat parke montajı, söküm, süpürgelik, şilte ve ek işler için size özel net fiyatı hesaplayın, teklifinizi WhatsApp'tan gönderin.",
-            FH.govde(F["wa"], IKON_WA, _fh_link, F["tel"], F["tel_kisa"], IKON_TEL, LOGO, D.OLCUM["sb"], D.OLCUM["sb_key"]), None, wa_metin="Merhaba, laminat parke fiyatı hakkında bilgi almak istiyorum.", uyari=None, noindex=True, bar=False)
+            FH.govde(F["wa"], IKON_WA, _fh_link, F["tel"], F["tel_kisa"], IKON_TEL, LOGO, D.OLCUM["sb"], D.OLCUM["sb_key"]), None, en=PK_EN_YOL(_fh_yol), wa_metin="Merhaba, laminat parke fiyatı hakkında bilgi almak istiyorum.", uyari=None, noindex=True, bar=False)
 _fh = _fh.replace(SITE + "/og-image.jpg", SITE + "/assets/parke/parke-og.jpg").replace("<body data-gt-wa=", '<body data-gt-etiket="Ücretsiz Keşif" data-gt-wa=', 1)
+_fh = pk_tema(_fh, bant=False)
 yaz(_fh_yol, _fh)
+pk_en(_fh_yol, _fh)
 
 # ── Şablondan üretilen sayfalar: ana sayfa, villa, teklif onayı ───────────
 def doldur(s):
@@ -789,7 +888,12 @@ for sablon, hedef in (("villa-bakim-paketi.html", "landing/villa-bakim-paketi.ht
     yaz(hedef, doldur(oku("_build/templates/" + sablon)))
 
 for yol, h in BRANS_URET:
-    yaz(yol, doldur(h))
+    h = doldur(h)
+    if "laminat-parke" in yol:
+        h = pk_tema(h)
+    yaz(yol, h)
+    if "laminat-parke" in yol:
+        pk_en(yol, h)
 
 # ── Ortak dosyalar, site haritası, robots ─────────────────────────────────
 yaz("assets/site.css", SITE_CSS)
@@ -809,6 +913,8 @@ def url_ekle(yol, en, oncelik, sik="monthly"):
     satirlar.append("<url><loc>%s</loc><lastmod>%s</lastmod><changefreq>%s</changefreq><priority>%s</priority>%s</url>" % (tr_u, BUGUN, sik, oncelik, alt))
     if en:
         en_tarih = "2026-11-12"  # İngilizce sayfalar bu tarihten beri değişmedi; güncellenince burası da güncellenir
+        if "laminat-parke" in en:
+            en_tarih = BUGUN  # parke İngilizceleri Türkçeden her derlemede üretilir
         satirlar.append("<url><loc>%s</loc><lastmod>%s</lastmod><changefreq>%s</changefreq><priority>%s</priority>%s</url>" % (en_u, en_tarih, sik, oncelik, alt))
 
 
@@ -830,4 +936,11 @@ Sitemap: %s/sitemap.xml
 User-agent: MJ12bot
 Disallow: /
 """ % SITE)
+if PK_KAYIT:
+    json.dump(PK_KAYIT, open("/tmp/pk_kayit.json", "w"), ensure_ascii=False, indent=0)
+    print("Parke EN metinleri çıkarıldı:", sum(len(v) for v in PK_KAYIT.values()))
+if PK_EKSIK:
+    with open("/tmp/pk_eksik.txt", "w") as f_:
+        f_.write("\n".join("%s\t%s\t%s" % x for x in PK_EKSIK))
+    print("UYARI: parke EN sözlüğünde eksik metin:", len(PK_EKSIK), "(/tmp/pk_eksik.txt)")
 print("Bitti. Sürüm:", V)
