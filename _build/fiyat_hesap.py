@@ -105,11 +105,11 @@ def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel, logo, sb="
     from urllib.parse import quote
     H = FIYAT["hizmet"]
     sekil = '<div class="fh-desen" role="radiogroup">%s</div>' % "".join(
-        '<label><input type="radio" name="sekil" value="%s"%s><span>%s<b>%s</b></span></label>' % (k, " checked" if k == "duz" else "", _desen(k), v["ad"])
+        '<label><input type="radio" name="sekil" value="%s"%s><span>%s<b>%s</b>%s</span></label>' % (k, " checked" if k == "duz" else "", _desen(k), v["ad"], '' if k == 'duz' else '<small>(+ücret)</small>')
         for k, v in FIYAT["sekil"].items())
     detay = {
         "montaj": _alt_sec("fh-silte", "Şilte serimi de yapılsın", "Parke altına ses ve nem yalıtımı")
-                  + _grup("Döşeme şekli", sekil)
+                  + _grup("Döşeme şekli <span class=\"fh-ops\">(Döşeme şekli parkenize bağlıdır. Lütfen ürün bilginizi kontrol edin.)</span>", sekil)
                   + _grup("Parkenin altındaki zemin", _secim("zemin", [("Şap / beton", "Şap / beton"), ("Seramik", "Seramik"), ("Eski parke", "Eski parke"), ("Bilmiyorum", "Bilmiyorum")])),
         "supurgelik": '<div class="fh-k" data-alan="supm"><label class="fh-l" for="fh-supm">Süpürgelik uzunluğu</label><div class="fh-giris"><input id="fh-supm" type="number" inputmode="decimal" min="0" step="any" placeholder="Metre" autocomplete="off"><span class="fh-bir">m</span></div><p class="fh-ipucu-k" id="fh-sup-not"></p></div>'
                       + _grup("Süpürgelik türü", _secim("suptur", [("MDF", "MDF"), ("PVC", "PVC"), ("Ahşap", "Ahşap"), ("Karar vermedim", "Karar vermedim")])),
@@ -130,7 +130,7 @@ def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel, logo, sb="
   <div class="hero-badge">Laminat Parke</div>
   <h1>Fiyat <em>Hesapla</em></h1>
   <p>Ölçünüzü ve istediğiniz hizmetleri girin, size özel fırsat fiyatını hemen görün. Teklifinizi tek dokunuşla WhatsApp'tan bize gönderin.</p>
-  <button type="button" class="fh-ara-btn" id="fh-ara-ac">%(ikon_tel)s Sizi Arayalım</button>
+  <div class="fh-hero-btn"><button type="button" class="fh-ara-btn" id="fh-ara-ac">%(ikon_tel)s Sizi Arayalım</button><a href="tel:%(tel)s" class="fh-ara-btn fh-bizi">%(ikon_tel)s Bizi Arayın</a></div>
 </div></section>
 <div class="fh-wrap">
 <p class="fh-lead">Detaylı fiyat bilgisi için hizmet ve ürün seçiniz</p>
@@ -206,7 +206,7 @@ def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel, logo, sb="
   <button type="button" class="fh-sifirla" id="fh-sifirla">Formu temizle</button>
 </aside>
 
-<div class="fh-bar" id="fh-bar"><div class="fh-bar-t"><span id="fh-bar-l">Toplam</span><b id="fh-bar-t">0 ₺</b></div><a href="#fh-ozet" class="fh-bar-git">Özet ve Gönder<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a></div>
+<div class="fh-bar" id="fh-bar"><div class="fh-bar-t"><span id="fh-bar-l">Toplam</span><span class="fh-bar-f"><s id="fh-bar-liste" hidden></s><b id="fh-bar-t">0 ₺</b></span></div><a href="#fh-ozet" class="fh-bar-git">Özet ve Gönder<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a></div>
 <div class="fh-m" id="fh-ara-m" hidden role="dialog" aria-modal="true" aria-labelledby="fh-ara-bas"><div class="fh-m-kutu">
   <div class="fh-m-ust"><h2 id="fh-ara-bas">Sizi Arayalım</h2><button type="button" class="fh-m-kapat" data-m-kapat aria-label="Kapat">✕</button></div>
   <div id="fh-ara-form"><p class="fh-m-alt">Adınızı ve numaranızı bırakın, en kısa sürede sizi arayalım.</p>
@@ -220,7 +220,7 @@ def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel, logo, sb="
 %(ya_modal)s
 <div class="fh-linkler" role="navigation" aria-label="Laminat parke sayfaları">%(linkler)s</div>
 </div>""" % dict(
-        oda=_adet("fh-oda", "Oda / bölüm sayısı"),
+        oda=_adet("fh-oda", "Oda / bölüm sayısı").replace("</div></div>", "</div><p class=\"fh-ipucu-k fh-oda-not\">Örnek: 3+1 ev = 4 bölüm</p></div>", 1),
         kartlar=kartlar,
         urun=_secim("urun", urun, sinif="dikey"),
         mekan=_grup("Mekân türü", _secim("mekan", [("Ev / daire", "Ev / daire"), ("Villa", "Villa"), ("İşyeri / ofis", "İşyeri / ofis"), ("Otel / pansiyon", "Otel / pansiyon")])),
@@ -236,7 +236,7 @@ def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel, logo, sb="
 CSS = """
 [hidden]{display:none !important}
 .fh-hero{position:relative;isolation:isolate;overflow:hidden;padding:26px 4% 30px;text-align:center}
-.fh-hero-ic{max-width:600px;margin:0 auto;padding:20px 18px 18px;border-radius:20px;background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);border:1px solid rgba(255,255,255,.75);box-shadow:0 18px 40px rgba(60,40,20,.16)}
+.fh-hero-ic{max-width:600px;margin:0 auto;padding:20px 18px 18px;border-radius:20px;background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(7px) saturate(1.2);backdrop-filter:blur(7px) saturate(1.2);border:1px solid rgba(255,255,255,.6);box-shadow:0 18px 40px rgba(60,40,20,.16)}
 @media(min-width:768px){.fh-hero{padding:48px 4% 54px}.fh-hero::before{background-image:url(/assets/parke/salon-1440.webp)!important}}
 .fh-hero::before{content:'';position:absolute;inset:0;z-index:-2;background:url(/assets/parke/salon-960.webp) center 65%/cover}
 .fh-hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(255,246,232,.10) 0%,rgba(255,246,232,.05) 70%,#F8FAFC 100%)}
@@ -259,6 +259,8 @@ CSS = """
 .fh-desen span{display:grid;gap:6px;justify-items:center;padding:8px 6px 9px;border:1.5px solid #CBD5E1;border-radius:12px;background:#fff;transition:border-color .15s,box-shadow .15s,background .15s}
 .fh-desen svg{width:100%;max-width:96px;height:auto;display:block}
 .fh-desen b{font-size:.84rem;font-weight:700;color:#334155}
+.fh-desen small{margin-top:-4px;font-size:.7rem;font-weight:600;color:#B45309}
+.fh-oda-not{color:#64748B !important}
 .fh-desen input:checked+span{border-color:#D97706;background:#FFF8EE;box-shadow:0 0 0 3px rgba(217,119,6,.15)}
 .fh-desen input:checked+span b{color:#0F1E3C}
 .fh-desen input:focus-visible+span{outline:3px solid rgba(217,119,6,.45);outline-offset:2px}
@@ -291,8 +293,10 @@ CSS = """
 .fh-notlar li::before{content:'';position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:#D97706}
 .fh-hata-ozet{margin:10px 0 0;font-size:.82rem;font-weight:600;color:#DC2626;text-align:center}
 .fh-alt{margin:14px 0 0;font-size:.74rem;line-height:1.55;color:#64748B}
-.fh-ara-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin-top:14px;min-height:48px;padding:0 22px;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:rgba(46,70,112,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:700 .98rem 'Inter',system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px rgba(46,70,112,.25)}
-.fh-ara-btn svg{width:18px;height:18px;stroke:#fff;fill:none}
+.fh-hero-btn{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.fh-ara-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 15px;text-decoration:none;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:rgba(46,70,112,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff !important;font:700 .86rem 'Inter',system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 18px rgba(46,70,112,.22)}
+.fh-ara-btn svg{width:15px;height:15px;stroke:#fff;fill:none}
+.fh-bizi{background:rgba(217,119,6,.86)}
 .fh-m{position:fixed;inset:0;z-index:2100;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,30,60,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 @media(min-width:620px){.fh-m{align-items:center;padding:20px}}
 .fh-m[hidden]{display:none !important}
@@ -395,7 +399,9 @@ input:focus-visible+.fh-kutu{outline:3px solid rgba(217,119,6,.45);outline-offse
 .fh-bar-t{display:flex;flex-direction:column;gap:3px}
 .fh-bar-t span{font:700 .62rem/1 'Inter',system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.65)}
 .fh-bar-t b{font:800 1.75rem/1 var(--fd);color:#FCD34D;letter-spacing:-.01em}
-.fh-bar-git{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:10px;background:#25D366;color:#06301A !important;font:700 .9rem/1 'Inter',system-ui,sans-serif;white-space:nowrap}
+.fh-bar-f{display:flex !important;align-items:baseline;gap:8px;letter-spacing:0 !important;text-transform:none !important}
+.fh-bar-f s{font:700 .95rem/1 'Inter',system-ui,sans-serif;color:rgba(255,255,255,.7);text-decoration-color:#F87171;text-decoration-thickness:2px}
+.fh-bar-git{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border-radius:10px;background:rgba(187,247,208,.88);border:1px solid rgba(255,255,255,.5);color:#14532D !important;font:700 .9rem/1 'Inter',system-ui,sans-serif;white-space:nowrap}
 .fh-bar-git svg{width:16px;height:16px}
 body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 .gt-cerez{bottom:calc(78px + env(safe-area-inset-bottom,0px)) !important}
@@ -511,7 +517,7 @@ function ciz(){
   var ind=s.indirim>0;
   q('#fh-liste').hidden=!ind;q('#fh-liste-t').textContent=tl(s.liste);
   q('#fh-firsat-l').textContent=ind?'Size özel fırsat fiyatı':'Toplam';
-  q('#fh-bar-l').textContent=ind?'Fırsat fiyatı':'Toplam';
+  q('#fh-bar-l').textContent=ind?'Fırsat fiyatı':'Toplam';var bl=q('#fh-bar-liste');bl.hidden=!ind;bl.textContent=tl(s.liste);
   var kz=q('#fh-kazanc');kz.hidden=!ind;kz.textContent=tl(s.indirim)+' indirim kazandınız';
   say(s.firsat);
   var bt=tam(q('#fh-butce'));q('#fh-butce-s').hidden=!bt;q('#fh-butce-t').textContent=tl(bt);

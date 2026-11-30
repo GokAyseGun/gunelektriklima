@@ -73,10 +73,11 @@ GT_CSS = kucult(""".gt-git{display:inline-flex;align-items:center;gap:9px;min-he
 .gt-git-wrap{margin-top:14px;}
 .hero .gt-git-wrap{display:flex;justify-content:center;}
 /* Telefon numarası üst çubukta, her ekranda görünür (tüm branş ve bölge siteleri) */
-.pk-nav-tel,body .nav-tel{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border-radius:10px;background:rgba(46,70,112,.74) !important;-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);border:1px solid rgba(255,255,255,.22) !important;color:#fff !important;font:800 .95rem/1 'Inter',system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;text-decoration:none;box-shadow:0 6px 16px rgba(46,70,112,.22)}
-.pk-nav-tel svg,body .nav-tel svg{width:16px;height:16px;flex:none;stroke:#fff;color:#fff}
+.pk-nav-tel,body .nav-tel{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 4px;border-radius:8px;background:none !important;border:0 !important;box-shadow:none !important;color:#2E4670 !important;font:800 1rem/1 'Inter',system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;text-decoration:none}
+.pk-nav-tel:hover,body .nav-tel:hover{color:#B45309 !important}
+.pk-nav-tel svg,body .nav-tel svg{width:16px;height:16px;flex:none;stroke:currentColor;color:inherit}
 body .nav-tel span{display:inline !important}
-@media(max-width:520px){.pk-nav-tel,body .nav-tel{font-size:.84rem;padding:0 11px;gap:6px;min-height:40px}}
+@media(max-width:520px){.pk-nav-tel,body .nav-tel{font-size:.9rem;padding:0 2px;gap:5px;min-height:40px}}
 @media(max-width:380px){.pk-nav-tel svg,body .nav-tel svg{display:none}.pk-nav-tel,body .nav-tel{font-size:.8rem;padding:0 9px}}
 nav .nav-logo{white-space:nowrap}
 @media(max-width:400px){nav:has(.lang-pill) .nav-logo{font-size:1.25rem;gap:6px}nav:has(.lang-pill) .nav-logo svg{width:18px;height:24px}nav .lang-pill a{padding:0 .22rem}nav:has(.lang-pill) .nav-tel{font-size:.76rem;padding:0 8px}}""")
