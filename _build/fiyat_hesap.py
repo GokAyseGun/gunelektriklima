@@ -613,13 +613,14 @@ q('#fh-gonder').addEventListener('click',function(e){var E=denetle();
   if(E.length){e.preventDefault();e.stopImmediatePropagation();q('#fh-hata-ozet').hidden=false;E[0].scrollIntoView({behavior:'smooth',block:'center'});var i=q('input:not([type=radio]):not([type=checkbox]),textarea',E[0]);if(i)setTimeout(function(){i.focus({preventScroll:true})},350);return}
   var m=mesaj();this.href='https://wa.me/'+WA+'?text='+encodeURIComponent(m);teklifGonder(m);},true);
 var sonPaket='';
-function teklifGonder(m){var s=hesap(),d={alan:s.A,oda:s.N,hizmetler:qa('input[name="hz"]:checked',f).map(function(i){return i.value}),
+function paket(m){var s=hesap(),d={alan:s.A,oda:s.N,hizmetler:qa('input[name="hz"]:checked',f).map(function(i){return i.value}),
    sekil:hz('montaj')?secAd('sekil'):'',silte:hz('montaj')&&isa('fh-silte'),zemin:sec('zemin'),mevcut:sec('mevcut'),atik:hz('sokme')&&isa('fh-atik'),
    kapi:hz('kapi')?tam(kapi):0,supurgelik_m:hz('supurgelik')?sayi(supm):0,suptur:sec('suptur'),urun:!q('#fh-urun-adim').hidden?secAd('urun'):'',
    mekan:sec('mekan'),esya:secAd('esya'),zaman:sec('zaman')==='tarih'?(q('#fh-tarih').value||'Belirli bir tarih'):sec('zaman'),not:q('#fh-not').value.trim(),
    renk:isa('fh-renk'),minimum:s.min,ara:s.ara,indirim:s.indirim};
   var P={teklif_no:NO,ad:q('#fh-ad').value.trim(),tel:q('#fh-tel').value.trim(),toplam:s.firsat,liste:s.liste,alan:s.A,butce:tam(q('#fh-butce'))||null,
-   ozet:kisaOzet(s),kalemler:s.kalem,detay:d,cizimler:ODALAR,mesaj:m};
+   ozet:kisaOzet(s),kalemler:s.kalem,detay:d,cizimler:ODALAR,mesaj:m||''};return P}
+function teklifGonder(m){var P=paket(m);
   var imza=JSON.stringify(P),k=q('#fh-tamam');k.hidden=false;
   k.innerHTML='<b>WhatsApp açılıyor…</b>Açılan mesajı göndermeyi unutmayın.';
   if(imza===sonPaket){k.innerHTML='<b>Teklifiniz bize ulaştı ('+NO+').</b>WhatsApp\'ta açılan mesajı göndermeyi unutmayın; fotoğraf eklemek isterseniz oradan iletebilirsiniz.';return}
@@ -628,8 +629,10 @@ function teklifGonder(m){var s=hesap(),d={alan:s.A,oda:s.N,hizmetler:qa('input[n
 
 /* numara yazılınca (gönderilmese de) bildirim */
 var telInp=q('#fh-tel'),telZ=0,telGiden={};
-function telKontrol(){var t=telInp.value.replace(/[^0-9+]/g,''),r=t.replace(/\D/g,'');if(BEN||r.length<10||r.length>13||telGiden[r])return;telGiden[r]=1;erp('numara',{tel:t,ad:q('#fh-ad').value.trim()})}
-telInp.addEventListener('input',function(){clearTimeout(telZ);telZ=setTimeout(telKontrol,1800)});telInp.addEventListener('blur',telKontrol);
+function telTam(r){return (r.length===10&&/^[2-5]/.test(r))||(r.length===11&&r[0]==='0')||(r.length===12&&r.slice(0,2)==='90')}
+function telKontrol(){var t=telInp.value.replace(/[^0-9+]/g,''),r=t.replace(/\D/g,'');if(BEN||!telTam(r)||telGiden[r])return;telGiden[r]=1;
+  var P=paket('');delete P.mesaj;P.tel=t;erp('numara',P)}
+telInp.addEventListener('input',function(){clearTimeout(telZ);var r=telInp.value.replace(/\D/g,'');telZ=setTimeout(telKontrol,telTam(r)?700:2500)});telInp.addEventListener('blur',telKontrol);
 
 /* Sizi Arayalım penceresi */
 var aM=q('#fh-ara-m'),aOnce=null;
@@ -645,7 +648,7 @@ q('#fh-ara-gonder').addEventListener('click',function(){var ad=q('#fh-ara-ad').v
   erp('ara',{ad:ad,tel:t}).then(function(s){b.disabled=false;b.textContent='Beni Arayın';
     if(s&&s.ok){q('#fh-ara-form').hidden=true;q('#fh-ara-ok').hidden=false;try{if(window.gtag)gtag('event','arama_talebi')}catch(e){}}
     else{h.innerHTML='Talep şu an iletilemedi. Lütfen bizi arayın: <a href="tel:'+C.tel+'">'+C.telG+'</a>';h.hidden=false}})});
-if(!BEN)erp('ziyaret',{});
+(function(){if(BEN)return;try{var z=+localStorage.getItem('gt-fh-z')||0;if(Date.now()-z<12*3600*1000)return;localStorage.setItem('gt-fh-z',String(Date.now()))}catch(e){}erp('ziyaret',{})})();
 q('#fh-sifirla').addEventListener('click',function(){try{localStorage.removeItem(ANAH)}catch(e){}
   try{localStorage.removeItem('gt-fh-ya')}catch(e){}ODALAR=[];q('#fh-tamam').hidden=true;
   f.reset();delete supm.dataset.elle;delete kapi.dataset.elle;hataTemizle();yeniNo();gos=0;ciz();f.scrollIntoView({behavior:'smooth',block:'start'})});
