@@ -13,72 +13,122 @@ FIYAT = {
         "montaj":     {"ad": "Parke Montaj",              "birim": "m²",   "fiyat": 150},
         "supurgelik": {"ad": "Süpürgelik Montaj",         "birim": "m",    "fiyat": 100},
         "kombi":      {"ad": "Parke + Süpürgelik Montaj", "birim": "m²",   "fiyat": 200},  # montaj ve süpürgelik birlikte seçilince
-        "silte":      {"ad": "Şilte Serimi",              "birim": "m²",   "fiyat": 20},
-        "sokme":      {"ad": "Parke Sökme",               "birim": "m²",   "fiyat": 100},
-        "atik":       {"ad": "Atık Götürme",              "birim": "m²",   "fiyat": 50},
+        "silte":      {"ad": "Şilte Serimi",              "birim": "m²",   "fiyat": 20},   # parke montajının alt seçeneği
+        "sokme":      {"ad": "Parke Sökme",               "birim": "m²",   "fiyat": 50},
+        "atik":       {"ad": "Atık Götürme",              "birim": "m²",   "fiyat": 50},   # parke sökmenin alt seçeneği
         "kapi":       {"ad": "Kapı Altı Kesme",           "birim": "adet", "fiyat": 300},
     },
-    # döşeme şekli çarpanı: parke montajına (ve parke + süpürgelik fiyatına) uygulanır
+    # döşeme şekli çarpanı: yalnızca parke işçiliğine uygulanır (Parke + Süpürgelik'te süpürgelik payı çarpılmaz)
     "sekil": {"duz": {"ad": "Düz", "carpan": 1}, "balik": {"ad": "Balıksırtı", "carpan": 1.5}, "macar": {"ad": "Macar", "carpan": 1.7}},
+    # sökmede mevcut zemin çarpanı
+    "mevcut": {"Laminat": 1, "PVC / vinil": 1.5, "Halı": 1, "Masif ahşap": 1.7, "Diğer": 1},
     # "Eşyalı, siz taşıyın" seçilince metrekare başına ek ücret
     "esya_m2": 20,
+    # "Hayır, keşif sonrası sizin getirmenizi istiyorum" seçilince sabit ek ücret
+    "urun_getir": 500,
+}
+
+IKON = {
+    "montaj": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.3h18M3 14.6h18M10 4v5.3M16 9.3v5.3M8 14.6V20"/>',
+    "supurgelik": '<path d="M5 3v18h15"/><path d="M5 15.5h15v5.5"/><path d="M9 18.2h7"/>',
+    "sokme": '<rect x="3" y="15" width="18" height="5" rx="1"/><path d="M12 12V3M8.5 6.5L12 3l3.5 3.5"/>',
+    "kapi": '<path d="M6 21V4a1 1 0 011-1h10a1 1 0 011 1v17"/><path d="M3 21h18"/><circle cx="14.5" cy="12" r=".9"/>',
 }
 
 HIZMET_SIRA = [
     ("montaj", "Laminat parkenin döşenmesi"),
     ("supurgelik", "Tüm süpürgelik çeşitleri, tek başına da"),
-    ("silte", "Parke altına şilte serimi"),
     ("sokme", "Zemin kırmadan eski kaplamanın sökümü"),
-    ("atik", "Zeminden sökülen eski ürününüzün götürülmesi"),
     ("kapi", "Kapıların yeni zemine göre kesilmesi"),
 ]
 
 TIK = '<svg viewBox="0 0 24 24" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>'
 
 
-def _secim(ad, secenekler, sinif="", bas=None, zorunlu=False):
+def _desen(tur):
+    """Döşeme şekli için küçük desen şeması (72×44)."""
+    W, H, L = 72, 44, []
+    if tur == "duz":
+        ofs = [22, 10, 30, 16, 4]
+        for i in range(5):
+            y = i * 8.8
+            if i:
+                L.append("M0 %.1fH%d" % (y, W))
+            x = ofs[i]
+            while x < W:
+                L.append("M%d %.1fv8.8" % (x, y)); x += 30
+    elif tur == "macar":
+        for x in range(12, W, 12):
+            L.append("M%d 0V%d" % (x, H))
+        for y in range(-14, H + 7, 7):
+            L.append("M" + " L".join("%d %d" % (x, y + (7 if (x // 12) % 2 else 0)) for x in range(0, W + 1, 12)))
+    else:  # balıksırtı: 2:1 tahtalar, merdiven dizilim, 45° döndürülmüş
+        u, cx, cy, R = 5.5, W / 2, H / 2, 50
+        for i in range(-14, 15):
+            for j in range(-9, 10):
+                ox, oy = cx + (i + 2 * j) * u, cy + (i - 2 * j) * u
+                for (x, y, w, h) in ((ox, oy, 2 * u, u), (ox, oy + u, u, 2 * u)):
+                    if (x + w / 2 - cx) ** 2 + (y + h / 2 - cy) ** 2 < R * R:
+                        L.append("M%.1f %.1fh%.1fv%.1fh-%.1fz" % (x, y, w, h, w))
+        return ('<svg viewBox="0 0 %d %d" aria-hidden="true"><defs><clipPath id="fhd-%s"><rect width="%d" height="%d" rx="6"/></clipPath></defs>'
+                '<g clip-path="url(#fhd-%s)"><rect width="%d" height="%d" fill="#EBCB9E"/><path transform="rotate(45 %d %d)" d="%s" fill="none" stroke="#A8723F" stroke-width="1.1"/></g></svg>') % (
+            W, H, tur, W, H, tur, W, H, cx, cy, " ".join(L))
+    return ('<svg viewBox="0 0 %d %d" aria-hidden="true"><defs><clipPath id="fhd-%s"><rect width="%d" height="%d" rx="6"/></clipPath></defs>'
+            '<g clip-path="url(#fhd-%s)"><rect width="%d" height="%d" fill="#EBCB9E"/><path d="%s" fill="none" stroke="#A8723F" stroke-width="1.2"/></g></svg>') % (
+        W, H, tur, W, H, tur, W, H, " ".join(L))
+
+
+def _secim(ad, secenekler, sinif="", bas=None):
     """Tek seçimlik hap düğmeler. secenekler: [(deger, etiket)]"""
     return '<div class="fh-sec%s" role="radiogroup">%s</div>' % (
         (" " + sinif) if sinif else "",
-        "".join('<label><input type="radio" name="%s" value="%s"%s%s><span>%s</span></label>' % (
-            ad, d, ' checked' if d == bas else "", ' required' if zorunlu and i == 0 else "", t) for i, (d, t) in enumerate(secenekler)))
+        "".join('<label><input type="radio" name="%s" value="%s"%s><span>%s</span></label>' % (
+            ad, d, ' checked' if d == bas else "", t) for d, t in secenekler))
 
 
-def _grup(etiket, ic, ad="", ek=""):
-    return '<div class="fh-k"%s%s><span class="fh-l">%s</span>%s</div>' % (' data-alan="%s"' % ad if ad else "", ek, etiket, ic)
+def _grup(etiket, ic, ad=""):
+    return '<div class="fh-k"%s><span class="fh-l">%s</span>%s</div>' % (' data-alan="%s"' % ad if ad else "", etiket, ic)
 
 
-def _adet(id_, etiket, bas="", ph="0"):
+def _adet(id_, etiket, ph="0"):
     return ('<div class="fh-k" data-alan="%s"><label class="fh-l" for="%s">%s</label><div class="fh-giris fh-step">'
-            '<button type="button" data-adim="-1" aria-label="Azalt">−</button><input id="%s" type="number" inputmode="numeric" min="0" max="99" step="1" value="%s" placeholder="%s">'
-            '<button type="button" data-adim="1" aria-label="Artır">+</button></div></div>') % (id_, id_, etiket, id_, bas, ph)
+            '<button type="button" data-adim="-1" aria-label="Azalt">−</button><input id="%s" type="number" inputmode="numeric" min="0" max="99" step="1" placeholder="%s">'
+            '<button type="button" data-adim="1" aria-label="Artır">+</button></div></div>') % (id_, id_, etiket, id_, ph)
 
 
-def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel):
+def _alt_sec(id_, baslik, alt):
+    return ('<label class="fh-alt-sec"><input type="checkbox" id="%s"><span class="fh-kutu">%s</span><span><b>%s</b><small>%s</small></span></label>') % (id_, TIK, baslik, alt)
+
+
+def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel, logo):
     from urllib.parse import quote
     H = FIYAT["hizmet"]
+    sekil = '<div class="fh-desen" role="radiogroup">%s</div>' % "".join(
+        '<label><input type="radio" name="sekil" value="%s"%s><span>%s<b>%s</b></span></label>' % (k, " checked" if k == "duz" else "", _desen(k), v["ad"])
+        for k, v in FIYAT["sekil"].items())
     detay = {
-        "montaj": _grup("Döşeme şekli", _secim("sekil", [(k, v["ad"]) for k, v in FIYAT["sekil"].items()], bas="duz"))
+        "montaj": _alt_sec("fh-silte", "Şilte serimi de yapılsın", "Parke altına ses ve nem yalıtımı")
+                  + _grup("Döşeme şekli", sekil)
                   + _grup("Parkenin altındaki zemin", _secim("zemin", [("Şap / beton", "Şap / beton"), ("Seramik", "Seramik"), ("Eski parke", "Eski parke"), ("Bilmiyorum", "Bilmiyorum")])),
-        "supurgelik": '<div id="fh-sup-uzun">' + _grup("Süpürgelik uzunluğu", _secim("supuz", [("metre", "Metresini biliyorum"), ("tahmin", "Bilmiyorum, tahmin edilsin")], bas="tahmin"), ad="supuz")
-                      + '<div class="fh-k" data-alan="supm" id="fh-supm-k" hidden><label class="fh-l" for="fh-supm">Süpürgelik uzunluğu (metre)</label><div class="fh-giris"><input id="fh-supm" type="number" inputmode="decimal" min="0" step="any" placeholder="Örn. 42" autocomplete="off"><span class="fh-bir">m</span></div></div>'
-                      + '<p class="fh-bilgi" id="fh-sup-tahmin"></p></div>'
+        "supurgelik": '<div class="fh-k" data-alan="supm"><label class="fh-l" for="fh-supm">Süpürgelik uzunluğu</label><div class="fh-giris"><input id="fh-supm" type="number" inputmode="decimal" min="0" step="any" placeholder="Metre" autocomplete="off"><span class="fh-bir">m</span></div><p class="fh-ipucu-k" id="fh-sup-not"></p></div>'
                       + _grup("Süpürgelik türü", _secim("suptur", [("MDF", "MDF"), ("PVC", "PVC"), ("Ahşap", "Ahşap"), ("Karar vermedim", "Karar vermedim")])),
-        "sokme": _grup("Şu an zeminde ne var?", _secim("mevcut", [("Laminat", "Laminat"), ("PVC / vinil", "PVC / vinil"), ("Halı", "Halı"), ("Masif ahşap", "Masif ahşap"), ("Diğer", "Diğer")])),
-        "kapi": _adet("fh-kapi", "Kaç kapı?", ph="0"),
+        "sokme": _grup("Şu an zeminde ne var?", _secim("mevcut", [(k, k) for k in FIYAT["mevcut"]]), ad="mevcut")
+                 + _alt_sec("fh-atik", "Sökülen ürünü de götürelim", "Zeminden sökülen eski ürününüzün götürülmesi"),
+        "kapi": _adet("fh-kapi", "Kaç kapı?") + '<p class="fh-ipucu-k" id="fh-kapi-not"></p>',
     }
     kartlar = "".join(
-        '<div class="fh-hz-k"><label><input type="checkbox" name="hz" value="%s"><span class="fh-kutu">%s</span><span><b>%s</b><small>%s</small></span></label>%s</div>' % (
-            k, TIK, H[k]["ad"], alt, ('<div class="fh-detay" data-detay="%s" hidden>%s</div>' % (k, detay[k])) if k in detay else "")
+        '<div class="fh-hz-k"><label><input type="checkbox" name="hz" value="%s"><span class="fh-kutu">%s</span><span class="fh-hz-ik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg></span><span><b>%s</b><small>%s</small></span></label><div class="fh-detay" data-detay="%s" hidden>%s</div></div>' % (
+            k, TIK, IKON[k], H[k]["ad"], alt, k, detay[k])
         for k, alt in HIZMET_SIRA)
 
     urun = [("Evet, ürün adreste", "Evet, ürün adreste"), ("Evet, ürün gelecek", "Evet, ürün gelecek"), ("Hayır, ama ben alacağım", "Hayır, ama ben alacağım"),
             ("Hayır, keşif sonrası alacağım", "Hayır, keşif sonrası alacağım"), ("getir", "Hayır, keşif sonrası sizin getirmenizi istiyorum")]
+    logo2 = logo.replace('id="lg1"', 'id="fl1"').replace('id="lg2"', 'id="fl2"').replace("url(#lg1)", "url(#fl1)").replace("url(#lg2)", "url(#fl2)")
 
     html = """<section class="fh-hero">
   <div class="hero-badge">Laminat Parke</div>
   <h1>Fiyat <em>Hesapla</em></h1>
-  <p>Ölçünüzü ve istediğiniz hizmetleri girin, size özel net fiyatı hemen görün. Teklifinizi tek dokunuşla WhatsApp'tan bize gönderin.</p>
+  <p>Ölçünüzü ve istediğiniz hizmetleri girin, size özel fırsat fiyatını hemen görün. Teklifinizi tek dokunuşla WhatsApp'tan bize gönderin.</p>
 </section>
 <div class="fh-wrap">
 <p class="fh-lead">Detaylı fiyat bilgisi için hizmet ve ürün seçiniz</p>
@@ -116,8 +166,8 @@ def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel):
   </div>
 
   <div class="fh-adim">
-    <div class="fh-adim-b"><span class="fh-no" data-no>5</span><h2>Sizin Bir Fiyat Teklifiniz Var mı?</h2></div>
-    <div class="fh-k"><label class="fh-l" for="fh-teklif">Teklif ettiğiniz tutar <span class="fh-ops">(isteğe bağlı)</span></label><div class="fh-giris"><input id="fh-teklif" type="number" inputmode="numeric" min="0" step="1" placeholder="Örn. 15000" autocomplete="off"><span class="fh-bir">₺</span></div></div>
+    <div class="fh-adim-b"><span class="fh-no" data-no>5</span><h2>Aklınızdaki Bir Bütçe Var mı?</h2></div>
+    <div class="fh-k"><label class="fh-l" for="fh-butce">Bütçeniz <span class="fh-ops">(isteğe bağlı)</span></label><div class="fh-giris"><input id="fh-butce" type="number" inputmode="numeric" min="0" step="1" placeholder="Örn. 15000" autocomplete="off"><span class="fh-bir">₺</span></div></div>
   </div>
 
   <div class="fh-adim">
@@ -129,35 +179,100 @@ def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel):
 </form>
 
 <aside class="fh-ozet" id="fh-ozet" aria-live="polite">
-  <div class="fh-ozet-b">Teklif Özeti</div>
+  <div class="fh-fis-b">
+    <div class="fh-fis-marka">%(logo)s<div><b>Gün Teknik</b><span>Laminat Parke Teklifi</span></div></div>
+    <div class="fh-fis-no"><span>Teklif No</span><b id="fh-no">—</b><span id="fh-tarih-fis"></span></div>
+  </div>
   <div id="fh-satirlar"><p class="fh-bos">Fiyatı görmek için toplam alanı girip hizmet seçin.</p></div>
   <div class="fh-ara" id="fh-ara" hidden><span>Ara toplam</span><span id="fh-ara-t"></span></div>
   <p class="fh-min" id="fh-min" hidden>Minimum iş bedeli uygulandı.</p>
-  <div class="fh-toplam"><span>Toplam</span><b id="fh-toplam">0 ₺</b></div>
-  <div class="fh-ara" id="fh-teklif-s" hidden><span>Sizin teklifiniz</span><span id="fh-teklif-t"></span></div>
+  <div class="fh-toplam">
+    <div class="fh-liste" id="fh-liste" hidden><span>Liste fiyatı</span><s id="fh-liste-t"></s></div>
+    <div class="fh-firsat"><span id="fh-firsat-l">Toplam</span><b id="fh-toplam">0 ₺</b></div>
+    <p class="fh-kazanc" id="fh-kazanc" hidden></p>
+  </div>
+  <div class="fh-ara" id="fh-butce-s" hidden><span>Bütçeniz</span><span id="fh-butce-t"></span></div>
   <ul class="fh-notlar" id="fh-notlar"></ul>
   <a href="https://wa.me/%(wa)s" class="fh-gonder" id="fh-gonder" target="_blank" rel="noopener">%(ikon_wa)s Teklifi WhatsApp'tan Gönder</a>
   <p class="fh-hata-ozet" id="fh-hata-ozet" hidden>Lütfen işaretli alanları doldurun.</p>
   <p class="fh-alt">Keşif ve teklif ücretsizdir. Zemin düzeltme (şap, tesviye) hizmetimiz yoktur; zeminin parkeye uygunluğunu keşif sonunda size bildiriyoruz.</p>
+  <button type="button" class="fh-sifirla" id="fh-sifirla">Formu temizle</button>
 </aside>
 
-<div class="fh-bar" id="fh-bar"><div class="fh-bar-t"><span>Toplam</span><b id="fh-bar-t">0 ₺</b></div><a href="#fh-ozet" class="fh-bar-git">Özet ve Gönder<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a></div>
+<div class="fh-bar" id="fh-bar"><div class="fh-bar-t"><span id="fh-bar-l">Toplam</span><b id="fh-bar-t">0 ₺</b></div><a href="#fh-ozet" class="fh-bar-git">Özet ve Gönder<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a></div>
 <div class="fh-linkler" role="navigation" aria-label="Laminat parke sayfaları">%(linkler)s</div>
 </div>""" % dict(
-        oda=_adet("fh-oda", "Oda / bölüm sayısı", ph="0"),
+        oda=_adet("fh-oda", "Oda / bölüm sayısı"),
         kartlar=kartlar,
         urun=_secim("urun", urun, sinif="dikey"),
         mekan=_grup("Mekân türü", _secim("mekan", [("Ev / daire", "Ev / daire"), ("Villa", "Villa"), ("İşyeri / ofis", "İşyeri / ofis"), ("Otel / pansiyon", "Otel / pansiyon")])),
         esya=_grup("Eşya durumu", _secim("esya", [("bos", "Odalar boş"), ("bosaltirim", "Eşyalı, ben boşaltırım"), ("tasima", "Eşyalı, siz taşıyın")]), ad="esya"),
         zaman=_secim("zaman", [("Esnek", "Esnek"), ("Bu hafta", "Bu hafta"), ("Bu ay", "Bu ay"), ("tarih", "Belirli bir tarih")]),
-        tik=TIK, wa=wa_no, ikon_wa=ikon_wa, linkler=parke_linkleri, tel=tel, telg=tel_gorunen, ikon_tel=ikon_tel,
-        ust=FIYAT['alan_max'] + 1, amin=FIYAT['alan_min'], ozel_wa=quote('Merhaba, %d m²\'nin üzerinde' % FIYAT['alan_max'] + ' bir alan için laminat parke teklifi almak istiyorum.'))
+        tik=TIK, wa=wa_no, ikon_wa=ikon_wa, linkler=parke_linkleri, tel=tel, telg=tel_gorunen, ikon_tel=ikon_tel, logo=logo2,
+        ust=FIYAT['alan_max'] + 1, amin=FIYAT['alan_min'],
+        ozel_wa=quote("Merhaba, %d m²'nin üzerinde bir alan için laminat parke teklifi almak istiyorum." % FIYAT['alan_max']))
     return html + "<style>%s</style>" % CSS + JS.replace("__C__", json.dumps(FIYAT, ensure_ascii=False)).replace("__WA__", wa_no)
 
 
 CSS = """
 [hidden]{display:none !important}
-.fh-hero{padding:30px 5% 6px;text-align:center;background:radial-gradient(110% 100% at 50% 0%,#FFF1DC 0%,#F8FAFC 72%)}
+.fh-hero{position:relative;isolation:isolate;overflow:hidden;padding:34px 5% 10px;text-align:center}
+.fh-hero::before{content:'';position:absolute;inset:-14px;z-index:-2;background:url(/assets/parke/salon-960.webp) center 62%/cover;filter:blur(3px) saturate(1.05);opacity:.42}
+.fh-hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(255,246,232,.62) 0%,rgba(248,250,252,.9) 70%,#F8FAFC 100%)}
+.fh-hz-k>label,.fh-renk,.fh-alt-sec{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fh-hz-k>label input,.fh-renk input,.fh-alt-sec input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.fh-hz-k>label b,.fh-renk b,.fh-alt-sec b{display:block;font:800 1.08rem/1.15 var(--fd);color:#0F1E3C;letter-spacing:.01em}
+.fh-hz-k>label small,.fh-renk small,.fh-alt-sec small{display:block;margin-top:3px;font-size:.78rem;line-height:1.4;color:#64748B}
+.fh-hz-ik{flex:none;width:38px;height:38px;margin-top:-6px;border-radius:10px;display:grid;place-items:center;background:#FFF4E2;color:#B45309}
+.fh-hz-ik svg{width:22px;height:22px}
+.fh-hz-k:has(>label input:checked) .fh-hz-ik{background:#D97706;color:#fff}
+.fh-alt-sec{padding:12px;border:1.5px solid #E8D5B5;border-radius:12px;background:#fff}
+.fh-alt-sec b{font-size:1rem}
+.fh-alt-sec:has(input:checked){border-color:#D97706;background:#FFF8EE}
+.fh-ipucu-k{margin:0;font-size:.78rem;line-height:1.45;color:#92400E}
+.fh-ipucu-k:empty{display:none}
+.fh-ipucu-k button{border:0;background:none;padding:0;color:#B45309;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.fh-desen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fh-desen label{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fh-desen input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.fh-desen span{display:grid;gap:6px;justify-items:center;padding:8px 6px 9px;border:1.5px solid #CBD5E1;border-radius:12px;background:#fff;transition:border-color .15s,box-shadow .15s,background .15s}
+.fh-desen svg{width:100%;max-width:96px;height:auto;display:block}
+.fh-desen b{font-size:.84rem;font-weight:700;color:#334155}
+.fh-desen input:checked+span{border-color:#D97706;background:#FFF8EE;box-shadow:0 0 0 3px rgba(217,119,6,.15)}
+.fh-desen input:checked+span b{color:#0F1E3C}
+.fh-desen input:focus-visible+span{outline:3px solid rgba(217,119,6,.45);outline-offset:2px}
+.fh-ozet{position:relative;scroll-margin-top:70px;background:#FFFDF9;color:#0F1E3C;border:1px solid #EADFCB;border-top:6px solid #D97706;border-radius:16px;padding:20px 18px 22px;box-shadow:0 20px 50px rgba(15,30,60,.14);min-width:0;font-variant-numeric:tabular-nums}
+@media(min-width:620px){.fh-ozet{padding:24px 26px}}
+.fh-fis-b{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:14px;margin-bottom:4px;border-bottom:2px dashed #E5D6BC}
+.fh-fis-marka{display:flex;align-items:center;gap:8px}
+.fh-fis-marka svg{width:22px;height:30px;flex:none}
+.fh-fis-marka b{display:block;font:800 1.35rem/1 var(--fd);color:#0F1E3C}
+.fh-fis-marka span{display:block;margin-top:3px;font-size:.72rem;font-weight:600;color:#92400E;letter-spacing:.04em}
+.fh-fis-no{text-align:right;display:grid;gap:2px}
+.fh-fis-no span{font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#94A3B8}
+.fh-fis-no span+b+span{letter-spacing:.02em;text-transform:none;font-size:.74rem;font-weight:600;color:#64748B}
+.fh-fis-no b{font:800 1rem/1.1 'Inter',system-ui,sans-serif;color:#0F1E3C;letter-spacing:.02em}
+.fh-bos{margin:12px 0 4px;font-size:.88rem;line-height:1.5;color:#64748B}
+.fh-satir{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px dotted #DCCDB2;font-size:.92rem;line-height:1.35}
+.fh-satir small{display:block;margin-top:2px;font-size:.76rem;color:#64748B}
+.fh-satir>span:last-child{flex:none;font-weight:700;white-space:nowrap}
+.fh-ara{display:flex;justify-content:space-between;padding:10px 0 0;font-size:.86rem;color:#475569}
+.fh-min{margin:6px 0 0;font-size:.8rem;font-weight:600;color:#B45309}
+.fh-toplam{margin-top:14px;padding:14px 14px 12px;border-radius:12px;background:#0F1E3C;color:#fff}
+.fh-liste{display:flex;justify-content:space-between;align-items:baseline;font-size:.84rem;color:rgba(255,255,255,.6)}
+.fh-liste s{font-weight:700;text-decoration-thickness:2px;text-decoration-color:#F87171}
+.fh-firsat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:4px}
+.fh-firsat span{font:700 .74rem/1.2 'Inter',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#FCD34D}
+.fh-firsat b{font:800 2.5rem/1 var(--fd);color:#FCD34D;letter-spacing:-.01em;white-space:nowrap}
+.fh-kazanc{margin:8px 0 0;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:100px;background:rgba(34,197,94,.16);color:#86EFAC;font-size:.78rem;font-weight:700}
+.fh-notlar{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.fh-notlar li{position:relative;padding-left:14px;font-size:.78rem;line-height:1.5;color:#475569}
+.fh-notlar li::before{content:'';position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:#D97706}
+.fh-hata-ozet{margin:10px 0 0;font-size:.82rem;font-weight:600;color:#DC2626;text-align:center}
+.fh-alt{margin:14px 0 0;font-size:.74rem;line-height:1.55;color:#64748B}
+.fh-sifirla{display:block;margin:12px auto 0;border:0;background:none;padding:6px;font:600 .78rem 'Inter',system-ui,sans-serif;color:#94A3B8;text-decoration:underline;cursor:pointer}
+.fh-sifirla:hover{color:#B45309}
+
 .fh-hero .hero-badge{margin-bottom:.8rem}
 .fh-hero h1{font-family:var(--fd);font-weight:800;font-size:clamp(2.4rem,9vw,3.8rem);line-height:1;letter-spacing:-.01em;color:#0F1E3C;margin:0 0 .55rem}
 .fh-hero h1 em{font-style:normal;color:#D97706}
@@ -193,15 +308,11 @@ CSS = """
 .fh-hz{display:grid;gap:10px;align-items:start}
 .fh-hz-k{border:1.5px solid #E2E8F0;border-radius:14px;background:#fff;transition:border-color .2s,background .2s,box-shadow .2s}
 .fh-hz-k:has(>label input:checked){border-color:#D97706;background:#FFFBF4;box-shadow:0 0 0 3px rgba(217,119,6,.12)}
-.fh-hz-k>label,.fh-renk{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.fh-hz-k>label input,.fh-renk input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .fh-kutu{width:24px;height:24px;margin-top:1px;border-radius:7px;border:2px solid #94A3B8;background:#fff;flex:none;display:grid;place-items:center;transition:background .15s,border-color .15s}
 .fh-kutu svg{width:15px;height:15px;stroke:#fff;opacity:0;transition:opacity .15s}
 input:checked+.fh-kutu{background:#D97706;border-color:#D97706}
 input:checked+.fh-kutu svg{opacity:1}
 input:focus-visible+.fh-kutu{outline:3px solid rgba(217,119,6,.45);outline-offset:2px}
-.fh-hz-k b,.fh-renk b{display:block;font:800 1.08rem/1.15 var(--fd);color:#0F1E3C;letter-spacing:.01em}
-.fh-hz-k small,.fh-renk small{display:block;margin-top:3px;font-size:.78rem;line-height:1.4;color:#64748B}
 .fh-detay{display:grid;gap:12px;margin:0 14px;padding:12px 0 14px;border-top:1px dashed #F0D3A4}
 .fh-sec{display:flex;flex-wrap:wrap;gap:8px}
 .fh-sec label{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -231,25 +342,9 @@ input:focus-visible+.fh-kutu{outline:3px solid rgba(217,119,6,.45);outline-offse
 .fh-k.hata .fh-giris{border-color:#DC2626;box-shadow:0 0 0 4px rgba(220,38,38,.12)}
 .fh-k.hata .fh-sec span{border-color:#FCA5A5}
 .fh-adim.hata{border-color:#FCA5A5;box-shadow:0 0 0 4px rgba(220,38,38,.08)}
-.fh-ozet{scroll-margin-top:70px;background:#0F1E3C;color:#fff;border-radius:18px;padding:22px 20px;box-shadow:0 20px 50px rgba(15,30,60,.25);min-width:0}
-.fh-ozet-b{font:800 1.4rem/1 var(--fd);letter-spacing:.02em;margin-bottom:10px;color:#fff}
-.fh-bos{margin:6px 0 4px;font-size:.88rem;line-height:1.5;color:rgba(255,255,255,.65)}
-.fh-satir{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:.9rem;line-height:1.35}
-.fh-satir small{display:block;margin-top:2px;font-size:.76rem;color:rgba(255,255,255,.55)}
-.fh-satir>span:last-child{flex:none;font-weight:700;white-space:nowrap}
-.fh-ara{display:flex;justify-content:space-between;padding:10px 0 0;font-size:.86rem;color:rgba(255,255,255,.7)}
-.fh-min{margin:6px 0 0;font-size:.8rem;color:#FCD34D}
-.fh-toplam{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}
-.fh-toplam span{font:700 .78rem/1 'Inter',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7)}
-.fh-toplam b{font:800 2.5rem/1 var(--fd);color:#FCD34D;letter-spacing:-.01em}
-.fh-notlar{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
-.fh-notlar li{position:relative;padding-left:14px;font-size:.78rem;line-height:1.5;color:rgba(255,255,255,.72)}
-.fh-notlar li::before{content:'';position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:#D97706}
 .fh-gonder{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin-top:18px;padding:0 14px;border-radius:12px;background:linear-gradient(135deg,#25D366,#16A34A);color:#fff !important;font:800 1.12rem/1.1 var(--fd);letter-spacing:.05em;text-transform:uppercase;text-align:center;box-shadow:0 12px 28px rgba(22,163,74,.35);transition:transform .2s,filter .2s}
 .fh-gonder:hover{transform:translateY(-2px);filter:brightness(1.06)}
 .fh-gonder svg{flex:none;width:22px;height:22px}
-.fh-hata-ozet{margin:10px 0 0;font-size:.82rem;font-weight:600;color:#FCA5A5;text-align:center}
-.fh-alt{margin:14px 0 0;font-size:.74rem;line-height:1.55;color:rgba(255,255,255,.5)}
 .fh-linkler{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .fh-linkler a{display:inline-flex;align-items:center;min-height:38px;padding:0 13px;border-radius:100px;border:1px solid #E2E8F0;background:#fff;font-size:.8rem;font-weight:600;color:#475569}
 .fh-linkler a:hover{border-color:#D97706;color:#B45309}
@@ -266,125 +361,184 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 @media print{.fh-ozet,.fh-form,.fh-bar{display:none !important}}
 """
 
-JS = """<script>(function(){
+JS = r"""<script>(function(){
 var C=__C__,WA='__WA__',f=document.getElementById('fh');if(!f)return;
+var ANAH='gt-fh-v2';
 function q(s,r){return (r||document).querySelector(s)}function qa(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
 var NF=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}),NF1=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1});
-function tl(x){return NF.format(Math.round(x))+' \\u20BA'}
-function sayi(el){if(!el)return 0;var v=parseFloat(String(el.value).replace(/\\s/g,'').replace(',','.'));return isFinite(v)&&v>0?v:0}
+function tl(x){return NF.format(Math.round(x))+' ₺'}
+function sayi(el){if(!el)return 0;var v=parseFloat(String(el.value).replace(/\s/g,'').replace(',','.'));return isFinite(v)&&v>0?v:0}
 function tam(el){var v=parseInt(el&&el.value,10);return isFinite(v)&&v>0?v:0}
 function sec(n){var r=q('input[name="'+n+'"]:checked',f);return r?r.value:''}
-function secAd(n){var r=q('input[name="'+n+'"]:checked',f);return r?r.nextElementSibling.textContent:''}
+function secAd(n){var r=q('input[name="'+n+'"]:checked',f);if(!r)return '';var s=r.nextElementSibling,b=s.querySelector('b');return (b||s).textContent}
 function hz(k){var c=q('input[name="hz"][value="'+k+'"]',f);return !!(c&&c.checked)}
+function isa(id){var c=document.getElementById(id);return !!(c&&c.checked)}
 function miktar(x,b){return NF1.format(x)+' '+b}
 var alan=q('#fh-alan'),oda=q('#fh-oda'),kapi=q('#fh-kapi'),supm=q('#fh-supm');
 
-function alanHam(){return sayi(alan)}
-function alanDurum(){var a=alanHam();return !a?'bos':a<C.alan_min?'az':a>C.alan_max?'cok':'ok'}
-function alanGecerli(){return alanDurum()==='ok'?alanHam():0}
-function supTahmin(A,N,K){if(!A)return 0;N=Math.max(1,N||1);var c=N*4*Math.sqrt(A/N)-(K||N)*0.9;return Math.max(1,Math.ceil(c))}
+/* teklif numarası ve tarih */
+var B=new Date(),GUN=B.getFullYear()+'-'+('0'+(B.getMonth()+1)).slice(-2)+'-'+('0'+B.getDate()).slice(-2);
+var TARIH=GUN.split('-').reverse().join('.'),NO='';
+function yeniNo(){NO='GT-'+GUN.slice(5,7)+GUN.slice(8,10)+'-'+(1000+Math.floor(Math.random()*9000))}
+
+function alanDurum(){var a=sayi(alan);return !a?'bos':a<C.alan_min?'az':a>C.alan_max?'cok':'ok'}
+function alanGecerli(){return alanDurum()==='ok'?sayi(alan):0}
+function otoDoldur(){
+  if(kapi.dataset.elle!=='1'){var n=tam(oda);kapi.value=n?n:''}
+  if(supm.dataset.elle!=='1'){var A=alanGecerli(),N=tam(oda),K=hz('kapi')&&tam(kapi)?tam(kapi):N;
+    supm.value=(A&&N)?Math.max(1,Math.ceil(N*4*Math.sqrt(A/N)-K*0.9)):''}
+}
 
 function hesap(){
-  var A=alanGecerli(),N=tam(oda),H=C.hizmet,s={kalem:[],not:[],A:A,N:N};
-  var mon=hz('montaj'),sup=hz('supurgelik'),kombi=mon&&sup,sk=C.sekil[sec('sekil')||'duz'];
+  var A=alanGecerli(),H=C.hizmet,s={kalem:[],not:[],A:A,N:tam(oda)};
+  var mon=hz('montaj'),sup=hz('supurgelik'),kombi=mon&&sup,sk=C.sekil[sec('sekil')||'duz'],ag=false;
   function ekle(ad,mik,birim,fiyat,alt){if(mik>0)s.kalem.push({ad:ad,mik:mik,birim:birim,tutar:Math.round(mik*fiyat),alt:alt||''})}
-  var alanGerek=false;
-  if(kombi){alanGerek=true;ekle(H.kombi.ad,A,'m\\u00B2',H.kombi.fiyat*sk.carpan,'D\\u00F6\\u015Feme: '+sk.ad)}
+  if(kombi){ag=true;ekle(H.kombi.ad,A,'m²',H.montaj.fiyat*sk.carpan+(H.kombi.fiyat-H.montaj.fiyat),'Döşeme: '+sk.ad)}
   else{
-    if(mon){alanGerek=true;ekle(H.montaj.ad,A,'m\\u00B2',H.montaj.fiyat*sk.carpan,'D\\u00F6\\u015Feme: '+sk.ad)}
-    if(sup){var m=0,alt='';if(sec('supuz')==='metre'){m=sayi(supm)}else{m=supTahmin(A,N,hz('kapi')?tam(kapi):0);alt='Tahmini uzunluk';if(!A)alanGerek=true}
-      s.supM=m;s.supTahmin=sec('supuz')!=='metre';ekle(H.supurgelik.ad,m,'m',H.supurgelik.fiyat,alt)}
+    if(mon){ag=true;ekle(H.montaj.ad,A,'m²',H.montaj.fiyat*sk.carpan,'Döşeme: '+sk.ad)}
+    if(sup){s.supOto=supm.dataset.elle!=='1';ekle(H.supurgelik.ad,sayi(supm),'m',H.supurgelik.fiyat,s.supOto?'Tahmini uzunluk':'')}
   }
-  if(hz('silte')){alanGerek=true;ekle(H.silte.ad,A,'m\\u00B2',H.silte.fiyat)}
-  if(hz('sokme')){alanGerek=true;ekle(H.sokme.ad,A,'m\\u00B2',H.sokme.fiyat,sec('mevcut')?'Mevcut: '+sec('mevcut'):'')}
-  if(hz('atik')){alanGerek=true;ekle(H.atik.ad,A,'m\\u00B2',H.atik.fiyat)}
+  if(mon&&isa('fh-silte')){ag=true;ekle(H.silte.ad,A,'m²',H.silte.fiyat)}
+  if(hz('sokme')){ag=true;var mv=sec('mevcut');ekle(H.sokme.ad,A,'m²',H.sokme.fiyat*(C.mevcut[mv]||1),mv?'Mevcut: '+mv:'');
+    if(isa('fh-atik'))ekle(H.atik.ad,A,'m²',H.atik.fiyat)}
   if(hz('kapi'))ekle(H.kapi.ad,tam(kapi),'adet',H.kapi.fiyat);
-  if(sec('esya')==='tasima'){alanGerek=true;ekle('E\\u015Fya ta\\u015F\\u0131ma',A,'m\\u00B2',C.esya_m2)}
-  s.alanGerek=alanGerek;
+  if(sec('esya')==='tasima'){ag=true;ekle('Eşya taşıma',A,'m²',C.esya_m2)}
+  s.urunVar=mon||sup;
+  if(s.urunVar&&sec('urun')==='getir'&&s.kalem.length)s.kalem.push({ad:'Ürün temini ve getirme',mik:0,birim:'',tutar:C.urun_getir,alt:'Mağazadan adresinize'});
+  s.alanGerek=ag;
   s.ara=s.kalem.reduce(function(t,k){return t+k.tutar},0);
   s.min=s.kalem.length>0&&s.ara<C.minimum;
-  s.toplam=s.kalem.length?Math.max(s.ara,C.minimum):0;
-  if(sec('urun')==='getir'&&(mon||sup||hz('silte')))s.not.push('\\u00DCr\\u00FCn bedeli, ke\\u015Fifte birlikte se\\u00E7ece\\u011Fimiz modele g\\u00F6re ayr\\u0131ca bildirilir.');
-  if(s.supTahmin&&s.supM)s.not.push('S\\u00FCp\\u00FCrgelik uzunlu\\u011Fu alan ve oda say\\u0131s\\u0131ndan tahmin edildi.');
-  if(s.kalem.length)s.not.push('Fiyat girdi\\u011Finiz bilgilere g\\u00F6re hesapland\\u0131; \\u00F6l\\u00E7\\u00FCler \\u00FCcretsiz ke\\u015Fifte do\\u011Frulan\\u0131r.');
+  s.liste=s.kalem.length?Math.max(s.ara,C.minimum):0;
+  s.firsat=s.liste?Math.min(s.liste,Math.max(Math.floor(s.liste/1000)*1000,C.minimum)):0;
+  s.indirim=s.liste-s.firsat;
+  if(s.urunVar&&sec('urun')==='getir')s.not.push('Ürün bedeli, keşifte birlikte seçeceğimiz modele göre ayrıca bildirilir.');
+  if(sup&&!kombi&&s.supOto&&sayi(supm))s.not.push('Süpürgelik uzunluğu alan ve oda sayısından tahmin edildi.');
+  if(s.kalem.length)s.not.push('Fiyat girdiğiniz bilgilere göre hesaplandı; ölçüler ücretsiz keşifte doğrulanır.');
   return s;
 }
 
 function kilit(){var cok=alanDurum()==='cok';q('#fh-ozel').hidden=!cok;
   qa('.fh-adim',f).slice(1).concat([q('#fh-ozet'),q('#fh-bar')]).forEach(function(el){el.classList.toggle('fh-kilit',cok);if(cok)el.setAttribute('inert','');else el.removeAttribute('inert')});
-  var u=q('.fh-uyari-alan');if(u&&alanDurum()!=='az')u.remove();return cok}
-function azUyar(){var ak=q('[data-alan="alan"]');if(alanDurum()==='az'&&!q('.fh-uyari-alan',ak)&&!ak.classList.contains('hata')){var p=document.createElement('p');p.className='fh-uyari-alan';p.textContent='Minimum '+C.alan_min+' m\\u00B2 girmelisiniz.';ak.appendChild(p)}}
+  var u=q('.fh-uyari-alan');if(u&&alanDurum()!=='az')u.remove()}
+function azUyar(){var ak=q('[data-alan="alan"]');if(alanDurum()==='az'&&!q('.fh-uyari-alan',ak)&&!ak.classList.contains('hata')){var p=document.createElement('p');p.className='fh-uyari-alan';p.textContent='Minimum '+C.alan_min+' m² girmelisiniz.';ak.appendChild(p)}}
+
 function goster(){kilit();
   var mon=hz('montaj'),sup=hz('supurgelik');
   qa('[data-detay]',f).forEach(function(d){d.hidden=!hz(d.getAttribute('data-detay'))});
-  q('#fh-sup-uzun').hidden=mon&&sup;
-  q('#fh-supm-k').hidden=sec('supuz')!=='metre';
-  var ur=mon||sup||hz('silte');q('#fh-urun-adim').hidden=!ur;
+  q('[data-alan="supm"]').hidden=mon&&sup;
+  var ur=mon||sup;q('#fh-urun-adim').hidden=!ur;
   qa('[data-no]',f).forEach(function(n,i){n.textContent=(ur?4:3)+i});
   q('#fh-tarih-k').hidden=sec('zaman')!=='tarih';
+  var sn=q('#fh-sup-not');
+  if(supm.dataset.elle==='1')sn.innerHTML='Girdiğiniz uzunluk kullanılıyor. <button type="button" data-oto="fh-supm">Tahmine dön</button>';
+  else sn.textContent=supm.value?'Alan ve oda sayısından tahmin edildi; biliyorsanız değiştirin.':'Alanı ve oda sayısını girin, uzunluğu tahmin edelim ya da metreyi kendiniz yazın.';
+  var kn=q('#fh-kapi-not');
+  if(kapi.dataset.elle==='1')kn.innerHTML=tam(oda)?'<button type="button" data-oto="fh-kapi">Oda sayısına eşitle</button>':'';
+  else kn.textContent=kapi.value?'Oda sayısına göre dolduruldu; farklıysa değiştirin.':'';
 }
 
+var gos=0,anim=0;
+function say(hedef){var el1=q('#fh-toplam'),el2=q('#fh-bar-t'),bas=gos,t0=0;cancelAnimationFrame(anim);
+  function yaz(v){gos=v;el1.textContent=el2.textContent=tl(v)}
+  if(bas===hedef||!window.requestAnimationFrame||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){yaz(hedef);return}
+  function ad(ts){if(!t0)t0=ts;var p=Math.min(1,(ts-t0)/380);yaz(bas+(hedef-bas)*(1-Math.pow(1-p,3)));if(p<1)anim=requestAnimationFrame(ad);else yaz(hedef)}
+  anim=requestAnimationFrame(ad)}
+
 function ciz(){
-  goster();var s=hesap(),h='';
-  s.kalem.forEach(function(k){h+='<div class="fh-satir"><span>'+k.ad+'<small>'+miktar(k.mik,k.birim)+(k.alt?' \\u00B7 '+k.alt:'')+'</small></span><span>'+tl(k.tutar)+'</span></div>'});
-  if(!h&&alanDurum()==='az')h='<p class="fh-bos">Fiyat i\\u00E7in en az '+C.alan_min+' m\\u00B2 girin.</p>';
-  if(!h){var bos=!q('input[name="hz"]:checked',f)?'Fiyat\\u0131 g\\u00F6rmek i\\u00E7in toplam alan\\u0131 girip hizmet se\\u00E7in.':(s.alanGerek&&!s.A?'Fiyat\\u0131 g\\u00F6rmek i\\u00E7in toplam alan\\u0131 girin.':'Fiyat\\u0131 g\\u00F6rmek i\\u00E7in se\\u00E7ti\\u011Finiz hizmetin miktar\\u0131n\\u0131 girin.');h='<p class="fh-bos">'+bos+'</p>'}
-  else if(s.alanGerek&&!s.A)h+='<p class="fh-bos">Metrekareye ba\\u011Fl\\u0131 kalemler i\\u00E7in toplam alan\\u0131 girin.</p>';
+  otoDoldur();goster();var s=hesap(),h='';
+  s.kalem.forEach(function(k){h+='<div class="fh-satir"><span>'+k.ad+'<small>'+[k.mik?miktar(k.mik,k.birim):'',k.alt].filter(Boolean).join(' · ')+'</small></span><span>'+tl(k.tutar)+'</span></div>'});
+  if(!h){var bos;
+    if(alanDurum()==='az')bos='Fiyat için en az '+C.alan_min+' m² girin.';
+    else if(!q('input[name="hz"]:checked',f))bos='Fiyatı görmek için toplam alanı girip hizmet seçin.';
+    else if(s.alanGerek&&!s.A)bos='Fiyatı görmek için toplam alanı girin.';
+    else bos='Fiyatı görmek için seçtiğiniz hizmetin miktarını girin.';
+    h='<p class="fh-bos">'+bos+'</p>'}
+  else if(s.alanGerek&&!s.A)h+='<p class="fh-bos">Metrekareye bağlı kalemler için toplam alanı girin.</p>';
   q('#fh-satirlar').innerHTML=h;
   q('#fh-ara').hidden=!s.min;q('#fh-ara-t').textContent=tl(s.ara);q('#fh-min').hidden=!s.min;
-  q('#fh-toplam').textContent=tl(s.toplam);q('#fh-bar-t').textContent=tl(s.toplam);
-  var tk=tam(q('#fh-teklif'));q('#fh-teklif-s').hidden=!tk;q('#fh-teklif-t').textContent=tl(tk);
+  var ind=s.indirim>0;
+  q('#fh-liste').hidden=!ind;q('#fh-liste-t').textContent=tl(s.liste);
+  q('#fh-firsat-l').textContent=ind?'Size özel fırsat fiyatı':'Toplam';
+  q('#fh-bar-l').textContent=ind?'Fırsat fiyatı':'Toplam';
+  var kz=q('#fh-kazanc');kz.hidden=!ind;kz.textContent=tl(s.indirim)+' indirim kazandınız';
+  say(s.firsat);
+  var bt=tam(q('#fh-butce'));q('#fh-butce-s').hidden=!bt;q('#fh-butce-t').textContent=tl(bt);
   q('#fh-notlar').innerHTML=s.not.map(function(n){return '<li>'+n+'</li>'}).join('');
-  var t=q('#fh-sup-tahmin');t.textContent=(hz('supurgelik')&&!hz('montaj')&&sec('supuz')!=='metre')?(s.supM?'Tahmini s\\u00FCp\\u00FCrgelik uzunlu\\u011Fu: yakla\\u015F\\u0131k '+s.supM+' m':'Tahmin i\\u00E7in toplam alan\\u0131 ve oda say\\u0131s\\u0131n\\u0131 girin.'):'';
+  q('#fh-no').textContent=NO;q('#fh-tarih-fis').textContent=TARIH;
+}
+
+/* form hafızası: yalnızca bu cihazda saklanır */
+function kaydet(){try{var d={no:NO,gun:GUN,v:{},r:{},c:{},hz:[],elle:{}};
+  qa('input[type=number],input[type=text],input[type=date],textarea',f).forEach(function(i){if(i.id&&i.value)d.v[i.id]=i.value});
+  qa('input[type=radio]:checked',f).forEach(function(i){d.r[i.name]=i.value});
+  qa('input[type=checkbox]:checked',f).forEach(function(i){if(i.name==='hz')d.hz.push(i.value);else if(i.id)d.c[i.id]=1});
+  [supm,kapi].forEach(function(i){if(i.dataset.elle==='1')d.elle[i.id]=1});
+  localStorage.setItem(ANAH,JSON.stringify(d))}catch(e){}}
+function yukle(){var d=null;try{d=JSON.parse(localStorage.getItem(ANAH)||'null')}catch(e){}
+  if(!d){yeniNo();return}
+  if(d.gun===GUN&&d.no)NO=d.no;else yeniNo();
+  Object.keys(d.v||{}).forEach(function(id){var i=document.getElementById(id);if(i)i.value=d.v[id]});
+  Object.keys(d.r||{}).forEach(function(n){qa('input[name="'+n+'"]',f).forEach(function(i){i.checked=i.value===d.r[n]})});
+  qa('input[name="hz"]',f).forEach(function(i){i.checked=(d.hz||[]).indexOf(i.value)>-1});
+  Object.keys(d.c||{}).forEach(function(id){var i=document.getElementById(id);if(i)i.checked=true});
+  Object.keys(d.elle||{}).forEach(function(id){var i=document.getElementById(id);if(i)i.dataset.elle='1'});
 }
 
 function hataTemizle(){qa('.hata',f).forEach(function(x){x.classList.remove('hata')});qa('.fh-hata',f).forEach(function(x){x.remove()});q('#fh-hata-ozet').hidden=true}
 function denetle(){
   hataTemizle();var s=hesap(),E=[];
   function hata(ad,msg){var k=q('[data-alan="'+ad+'"]',f);if(!k)return;k.classList.add('hata');var p=document.createElement('p');p.className='fh-hata';p.textContent=msg;k.appendChild(p);E.push(k)}
-  if(!q('input[name="hz"]:checked',f))hata('hz','En az bir hizmet se\\u00E7in.');
-  if(alanDurum()==='az')hata('alan','Minimum '+C.alan_min+' m\\u00B2 girmelisiniz.');else if(s.alanGerek&&!s.A)hata('alan','Toplam alan\\u0131 girin.');
-  if(hz('supurgelik')&&!hz('montaj')){if(sec('supuz')==='metre'&&!sayi(supm))hata('supm','S\\u00FCp\\u00FCrgelik uzunlu\\u011Funu girin.');if(sec('supuz')!=='metre'&&!tam(oda))hata('fh-oda','Tahmin i\\u00E7in oda say\\u0131s\\u0131n\\u0131 girin.')}
-  if(hz('kapi')&&!tam(kapi))hata('fh-kapi','Kap\\u0131 say\\u0131s\\u0131n\\u0131 girin.');
-  if(!q('#fh-urun-adim').hidden&&!sec('urun'))hata('urun','Bir se\\u00E7enek i\\u015Faretleyin.');
-  if(!sec('esya'))hata('esya','E\\u015Fya durumunu se\\u00E7in.');
-  if(!q('#fh-ad').value.trim())hata('ad','Ad\\u0131n\\u0131z\\u0131 yaz\\u0131n.');
+  if(!q('input[name="hz"]:checked',f))hata('hz','En az bir hizmet seçin.');
+  if(alanDurum()==='az')hata('alan','Minimum '+C.alan_min+' m² girmelisiniz.');else if(s.alanGerek&&!s.A)hata('alan','Toplam alanı girin.');
+  if(hz('supurgelik')&&!hz('montaj')&&!sayi(supm))hata('supm','Süpürgelik uzunluğunu girin.');
+  if(hz('sokme')&&!sec('mevcut'))hata('mevcut','Mevcut zemini seçin.');
+  if(hz('kapi')&&!tam(kapi))hata('fh-kapi','Kapı sayısını girin.');
+  if(!q('#fh-urun-adim').hidden&&!sec('urun'))hata('urun','Bir seçenek işaretleyin.');
+  if(!sec('esya'))hata('esya','Eşya durumunu seçin.');
+  if(!q('#fh-ad').value.trim())hata('ad','Adınızı yazın.');
   return E;
 }
 
 function mesaj(){
-  var s=hesap(),L=['Merhaba, laminat parke fiyat hesaplama sayfas\\u0131ndan teklif g\\u00F6nderiyorum.',''];
+  var s=hesap(),L=['Merhaba, laminat parke fiyat hesaplama sayfasından teklif gönderiyorum.',''];
+  L.push('*Teklif No:* '+NO+' ('+TARIH+')');
   L.push('*Ad soyad:* '+q('#fh-ad').value.trim());
-  L.push('*Toplam alan:* '+(s.A?NF1.format(s.A)+' m\\u00B2':'-')+(s.N?' \\u00B7 '+s.N+' oda/b\\u00F6l\\u00FCm':''));
+  L.push('*Toplam alan:* '+(s.A?NF1.format(s.A)+' m²':'-')+(s.N?' · '+s.N+' oda/bölüm':''));
   L.push('','*Hizmetler:*');
-  s.kalem.forEach(function(k){L.push('\\u2022 '+k.ad+(k.alt?' ('+k.alt+')':'')+': '+miktar(k.mik,k.birim)+' \\u2192 '+tl(k.tutar))});
-  if(s.min)L.push('Ara toplam '+tl(s.ara)+', minimum i\\u015F bedeli uyguland\\u0131.');
-  L.push('*Toplam: '+tl(s.toplam)+'*');
-  var tk=tam(q('#fh-teklif'));if(tk)L.push('*Benim teklifim: '+tl(tk)+'*');
+  s.kalem.forEach(function(k){L.push('• '+k.ad+(k.alt?' ('+k.alt+')':'')+': '+(k.mik?miktar(k.mik,k.birim)+' → ':'')+tl(k.tutar))});
+  if(s.min)L.push('Ara toplam '+tl(s.ara)+', minimum iş bedeli uygulandı.');
+  if(s.indirim>0){L.push('Liste fiyatı: '+tl(s.liste));L.push('*Fırsat fiyatı: '+tl(s.firsat)+'*')}else L.push('*Toplam: '+tl(s.firsat)+'*');
+  var bt=tam(q('#fh-butce'));if(bt)L.push('*Bütçem: '+tl(bt)+'*');
   L.push('');
-  var d=[];
-  if(hz('montaj')&&sec('zemin'))d.push('Alttaki zemin: '+sec('zemin'));
-  if(hz('supurgelik')&&sec('suptur'))d.push('S\\u00FCp\\u00FCrgelik t\\u00FCr\\u00FC: '+sec('suptur'));
-  if(!q('#fh-urun-adim').hidden&&sec('urun'))d.push('\\u00DCr\\u00FCn: '+secAd('urun'));
-  if(sec('mekan'))d.push('Mek\\u00E2n: '+sec('mekan'));
-  if(sec('esya'))d.push('E\\u015Fya: '+secAd('esya'));
-  var z=sec('zaman');if(z)d.push('Zaman: '+(z==='tarih'?(q('#fh-tarih').value?q('#fh-tarih').value.split('-').reverse().join('.'):'Belirli bir tarih'):z));
-  var n=q('#fh-not').value.trim();if(n)d.push('Not: '+n);
-  L=L.concat(d);
-  if(q('#fh-renk').checked)L.push('','\\u00DCcretsiz renk denemesi istiyorum, oda foto\\u011Fraflar\\u0131n\\u0131 bu mesaj\\u0131n ard\\u0131ndan g\\u00F6nderiyorum.');
-  return L.join('\\n');
+  if(hz('montaj')&&sec('zemin'))L.push('Alttaki zemin: '+sec('zemin'));
+  if(hz('supurgelik')&&sec('suptur'))L.push('Süpürgelik türü: '+sec('suptur'));
+  if(!q('#fh-urun-adim').hidden&&sec('urun'))L.push('Ürün: '+secAd('urun'));
+  if(sec('mekan'))L.push('Mekân: '+sec('mekan'));
+  if(sec('esya'))L.push('Eşya: '+secAd('esya'));
+  var z=sec('zaman');if(z)L.push('Zaman: '+(z==='tarih'?(q('#fh-tarih').value?q('#fh-tarih').value.split('-').reverse().join('.'):'Belirli bir tarih'):z));
+  var n=q('#fh-not').value.trim();if(n)L.push('Not: '+n);
+  if(isa('fh-renk'))L.push('','Ücretsiz renk denemesi istiyorum, oda fotoğraflarını bu mesajın ardından gönderiyorum.');
+  return L.join('\n');
 }
 
 function ozetGizle(){if(!q('.hata',f))q('#fh-hata-ozet').hidden=true}
-f.addEventListener('input',function(e){var k=e.target.closest('.fh-k.hata,.fh-adim.hata');if(k){k.classList.remove('hata');var p=q('.fh-hata',k);if(p)p.remove()}ozetGizle();ciz()});
-f.addEventListener('change',function(e){var k=e.target.closest('.hata');if(k){k.classList.remove('hata');var p=q('.fh-hata',k);if(p)p.remove()}ozetGizle();ciz()});
-f.addEventListener('click',function(e){var b=e.target.closest('[data-adim]');if(!b)return;var i=b.parentNode.querySelector('input'),v=(parseInt(i.value,10)||0)+parseInt(b.getAttribute('data-adim'),10);i.value=Math.max(0,Math.min(99,v));i.dispatchEvent(new Event('input',{bubbles:true}))});
+function degisti(e){var t=e.target;
+  if(t===supm||t===kapi){if(t.value==='')delete t.dataset.elle;else t.dataset.elle='1'}
+  var k=t.closest&&t.closest('.hata');if(k){k.classList.remove('hata');var p=q('.fh-hata',k);if(p)p.remove()}
+  ozetGizle();ciz();kaydet()}
+f.addEventListener('input',degisti);f.addEventListener('change',degisti);
+f.addEventListener('click',function(e){
+  var o=e.target.closest('[data-oto]');if(o){var i=document.getElementById(o.getAttribute('data-oto'));delete i.dataset.elle;ciz();kaydet();return}
+  var b=e.target.closest('[data-adim]');if(!b)return;var i=b.parentNode.querySelector('input'),v=(parseInt(i.value,10)||0)+parseInt(b.getAttribute('data-adim'),10);
+  i.value=Math.max(0,Math.min(99,v));i.dispatchEvent(new Event('input',{bubbles:true}))});
 alan.addEventListener('blur',azUyar);alan.addEventListener('change',azUyar);
-var tr=q('#fh-tarih');if(tr){var g=new Date();tr.min=g.getFullYear()+'-'+('0'+(g.getMonth()+1)).slice(-2)+'-'+('0'+g.getDate()).slice(-2)}
+var tr=q('#fh-tarih');if(tr)tr.min=GUN;
 q('#fh-gonder').addEventListener('click',function(e){var E=denetle();
   if(E.length){e.preventDefault();e.stopImmediatePropagation();q('#fh-hata-ozet').hidden=false;E[0].scrollIntoView({behavior:'smooth',block:'center'});var i=q('input:not([type=radio]):not([type=checkbox]),textarea',E[0]);if(i)setTimeout(function(){i.focus({preventScroll:true})},350);return}
   this.href='https://wa.me/'+WA+'?text='+encodeURIComponent(mesaj());},true);
-ciz();
+q('#fh-sifirla').addEventListener('click',function(){try{localStorage.removeItem(ANAH)}catch(e){}
+  f.reset();delete supm.dataset.elle;delete kapi.dataset.elle;hataTemizle();yeniNo();gos=0;ciz();f.scrollIntoView({behavior:'smooth',block:'start'})});
+yukle();ciz();
 var oz=q('#fh-ozet'),bar=q('#fh-bar');
 if(window.IntersectionObserver)new IntersectionObserver(function(en){bar.classList.toggle('gizli',en[0].isIntersecting)},{threshold:0.15}).observe(oz);
 bar.querySelector('a').addEventListener('click',function(e){e.preventDefault();oz.scrollIntoView({behavior:'smooth',block:'start'})});
