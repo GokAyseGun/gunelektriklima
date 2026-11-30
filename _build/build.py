@@ -65,11 +65,11 @@ GT_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width
 def gt_buton(ek_sinif="", ek_attr=""):
     """Ana siteye (Gün Teknik) giden, ana sitenin renklerini taşıyan buton."""
     return '<a href="/" class="gt-git%s"%s aria-label="Gün Teknik ana sitesini ziyaret edin"><span class="gt-git-i">%s</span><span>Gün Teknik\'i ziyaret edin</span>%s</a>' % (ek_sinif, ek_attr, GT_BOLT, GT_OK)
-GT_CSS = kucult(""".gt-git{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px 0 13px;border-radius:10px;background:#0C1610;border:1px solid rgba(233,255,59,.45);color:#E9FF3B !important;font:700 .84rem/1 'Inter',system-ui,sans-serif;letter-spacing:.02em;text-decoration:none;box-shadow:0 6px 18px rgba(12,22,16,.22);transition:box-shadow .25s,transform .2s,border-color .25s;}
-.gt-git:hover{transform:translateY(-2px);border-color:#E9FF3B;box-shadow:0 0 18px rgba(233,255,59,.32),0 8px 24px rgba(12,22,16,.3);}
-.gt-git-i{display:flex;filter:drop-shadow(0 0 4px rgba(233,255,59,.45));}
-.gt-git-i svg{width:13px;height:17px;display:block;}
-.gt-git>svg:last-child{width:14px;height:14px;color:#3FF2DF;}
+GT_CSS = kucult(""".gt-git{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 13px;border-radius:10px;background:rgba(15,30,60,.08) !important;border:2px solid #0F1E3C !important;color:#0F1E3C !important;font:600 .84rem/1 'Inter',system-ui,sans-serif;text-decoration:none;box-shadow:none !important;transition:all .2s;}
+.gt-git:hover{border-color:#D97706 !important;color:#D97706 !important;background:rgba(217,119,6,.1) !important;}
+.gt-git-i{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#0C1610;flex:none;}
+.gt-git-i svg{width:11px;height:15px;display:block;}
+.gt-git>svg:last-child{width:14px;height:14px;color:currentColor;}
 .gt-git-wrap{margin-top:14px;}
 .hero .gt-git-wrap{display:flex;justify-content:center;}
 /* Telefon numarası üst çubukta, her ekranda görünür (tüm branş ve bölge siteleri) */
