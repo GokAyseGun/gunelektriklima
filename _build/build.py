@@ -73,7 +73,7 @@ GT_CSS = kucult(""".gt-git{display:inline-flex;align-items:center;gap:9px;min-he
 .gt-git-wrap{margin-top:14px;}
 .hero .gt-git-wrap{display:flex;justify-content:center;}
 /* Telefon numarası üst çubukta, her ekranda görünür (tüm branş ve bölge siteleri) */
-.pk-nav-tel,body .nav-tel{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 4px;border-radius:8px;background:none !important;border:0 !important;box-shadow:none !important;color:#2E4670 !important;font:800 1rem/1 'Inter',system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;text-decoration:none}
+.pk-nav-tel,body .nav-tel{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 4px;border-radius:8px;background:none !important;border:0 !important;box-shadow:none !important;color:#2F5AA8 !important;font:800 1rem/1 'Inter',system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;text-decoration:none}
 .pk-nav-tel:hover,body .nav-tel:hover{color:#B45309 !important}
 .pk-nav-tel svg,body .nav-tel svg{width:16px;height:16px;flex:none;stroke:currentColor;color:inherit}
 body .nav-tel span{display:inline !important}
