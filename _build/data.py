@@ -106,7 +106,7 @@ TUR = {
         },
     },
     "elektrik": {
-        "baslik": "Elektrikçi", "h2": "Elektrik Hizmetleri", "hizmet_adi": "elektrikçi", "schema": "Electrician",
+        "baslik": "Elektrik", "h2": "Elektrik Hizmetleri", "hizmet_adi": "elektrikçi", "schema": "Electrician",
         "ozet": "{de} elektrik arıza tespiti, tesisat, pano ve sigorta işleri için özel elektrikçi. 7/24 acil servis.",
         "kartlar": [
             ("Arıza ve Acil Servis", "Sigorta atması, kaçak akım, yanık kokusu, kısmi kesinti: 7/24 arıza tespiti ve onarım.", ""),
