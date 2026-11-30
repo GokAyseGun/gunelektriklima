@@ -6,23 +6,22 @@ FİYATLAR BURADA: birim fiyatlar ve çarpanlar yalnızca FIYAT sözlüğünden o
 import json
 
 FIYAT = {
-    "minimum": 2000,  # toplam bunun altında kalırsa minimum iş bedeli uygulanır
+    "minimum": 2500,   # toplam bunun altında kalırsa minimum iş bedeli uygulanır
+    "alan_min": 20,    # bunun altı: "Minimum ... m² girmelisiniz"
+    "alan_max": 200,   # bunun üstü: özel teklif mesajı, form kilitlenir
     "hizmet": {
-        "montaj":     {"ad": "Parke Montaj",              "birim": "m²",   "fiyat": 1},
-        "supurgelik": {"ad": "Süpürgelik Montaj",         "birim": "m",    "fiyat": 1},
-        "kombi":      {"ad": "Parke + Süpürgelik Montaj", "birim": "m²",   "fiyat": 1},  # montaj ve süpürgelik birlikte seçilince
-        "silte":      {"ad": "Şilte Serimi",              "birim": "m²",   "fiyat": 1},
-        "sokme":      {"ad": "Parke Sökme",               "birim": "m²",   "fiyat": 1},
+        "montaj":     {"ad": "Parke Montaj",              "birim": "m²",   "fiyat": 150},
+        "supurgelik": {"ad": "Süpürgelik Montaj",         "birim": "m",    "fiyat": 100},
+        "kombi":      {"ad": "Parke + Süpürgelik Montaj", "birim": "m²",   "fiyat": 200},  # montaj ve süpürgelik birlikte seçilince
+        "silte":      {"ad": "Şilte Serimi",              "birim": "m²",   "fiyat": 20},
+        "sokme":      {"ad": "Parke Sökme",               "birim": "m²",   "fiyat": 100},
         "atik":       {"ad": "Atık Götürme",              "birim": "m²",   "fiyat": 50},
-        "kapi":       {"ad": "Kapı Altı Kesme",           "birim": "adet", "fiyat": 1},
+        "kapi":       {"ad": "Kapı Altı Kesme",           "birim": "adet", "fiyat": 300},
     },
     # döşeme şekli çarpanı: parke montajına (ve parke + süpürgelik fiyatına) uygulanır
-    "sekil": {"duz": {"ad": "Düz", "carpan": 1}, "balik": {"ad": "Balıksırtı", "carpan": 1}, "macar": {"ad": "Macar", "carpan": 1}},
-    # eşyalı evde (eşyaları biz taşıyoruz) metrekare başına ek ücret; kat çarpanı bu tutara uygulanır
-    "esya_m2": 1,
-    "kat": {"giris": {"ad": "Giriş / bahçe katı", "carpan": 1}, "k1": {"ad": "1. kat", "carpan": 1}, "k2": {"ad": "2. kat", "carpan": 1},
-            "k3": {"ad": "3. kat", "carpan": 1}, "k4": {"ad": "4. kat ve üstü", "carpan": 1}},
-    "asansor_varsa_kat_carpani_yok": True,  # asansör varsa kat çarpanı uygulanmaz (1 sayılır)
+    "sekil": {"duz": {"ad": "Düz", "carpan": 1}, "balik": {"ad": "Balıksırtı", "carpan": 1.5}, "macar": {"ad": "Macar", "carpan": 1.7}},
+    # "Eşyalı, siz taşıyın" seçilince metrekare başına ek ücret
+    "esya_m2": 20,
 }
 
 HIZMET_SIRA = [
@@ -88,10 +87,10 @@ def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel):
   <div class="fh-adim">
     <div class="fh-adim-b"><span class="fh-no">1</span><h2>Ölçüler</h2></div>
     <div class="fh-iki">
-      <div class="fh-k" data-alan="alan"><label class="fh-l" for="fh-alan">Toplam alan</label><div class="fh-giris"><input id="fh-alan" type="number" inputmode="decimal" min="10" step="any" placeholder="Örn. 45" autocomplete="off"><span class="fh-bir">m²</span></div></div>
+      <div class="fh-k" data-alan="alan"><label class="fh-l" for="fh-alan">Toplam alan</label><div class="fh-giris"><input id="fh-alan" type="number" inputmode="decimal" min="%(amin)s" step="any" placeholder="Örn. 45" autocomplete="off"><span class="fh-bir">m²</span></div></div>
       %(oda)s
     </div>
-    <div class="fh-ozel" id="fh-ozel" role="alert" hidden><b>201 m² ve üzeri size özel tekliflerimiz için lütfen bizimle iletişime geçin.</b>
+    <div class="fh-ozel" id="fh-ozel" role="alert" hidden><b>%(ust)s m² ve üzeri size özel tekliflerimiz için lütfen bizimle iletişime geçin.</b>
       <div class="fh-ozel-b"><a href="tel:%(tel)s" class="fh-ozel-tel">%(ikon_tel)s %(telg)s</a><a href="https://wa.me/%(wa)s?text=%(ozel_wa)s" class="fh-ozel-wa" target="_blank" rel="noopener">%(ikon_wa)s WhatsApp</a></div></div>
   </div>
 
@@ -109,7 +108,6 @@ def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel):
     <div class="fh-adim-b"><span class="fh-no" data-no>3</span><h2>Mekân</h2></div>
     %(mekan)s
     %(esya)s
-    <div class="fh-iki fh-iki-gen">%(kat)s%(asansor)s</div>
   </div>
 
   <div class="fh-adim">
@@ -151,11 +149,9 @@ def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel):
         urun=_secim("urun", urun, sinif="dikey"),
         mekan=_grup("Mekân türü", _secim("mekan", [("Ev / daire", "Ev / daire"), ("Villa", "Villa"), ("İşyeri / ofis", "İşyeri / ofis"), ("Otel / pansiyon", "Otel / pansiyon")])),
         esya=_grup("Eşya durumu", _secim("esya", [("bos", "Odalar boş"), ("bosaltirim", "Eşyalı, ben boşaltırım"), ("tasima", "Eşyalı, siz taşıyın")]), ad="esya"),
-        kat=_grup("Kat", _secim("kat", [(k, v["ad"]) for k, v in FIYAT["kat"].items()]), ad="kat"),
-        asansor=_grup("Asansör", _secim("asansor", [("var", "Var"), ("yok", "Yok")]), ad="asansor"),
         zaman=_secim("zaman", [("Esnek", "Esnek"), ("Bu hafta", "Bu hafta"), ("Bu ay", "Bu ay"), ("tarih", "Belirli bir tarih")]),
         tik=TIK, wa=wa_no, ikon_wa=ikon_wa, linkler=parke_linkleri, tel=tel, telg=tel_gorunen, ikon_tel=ikon_tel,
-        ozel_wa=quote('Merhaba, 200 m²\'nin üzerinde bir alan için laminat parke teklifi almak istiyorum.'))
+        ust=FIYAT['alan_max'] + 1, amin=FIYAT['alan_min'], ozel_wa=quote('Merhaba, %d m²\'nin üzerinde' % FIYAT['alan_max'] + ' bir alan için laminat parke teklifi almak istiyorum.'))
     return html + "<style>%s</style>" % CSS + JS.replace("__C__", json.dumps(FIYAT, ensure_ascii=False)).replace("__WA__", wa_no)
 
 
@@ -284,7 +280,7 @@ function miktar(x,b){return NF1.format(x)+' '+b}
 var alan=q('#fh-alan'),oda=q('#fh-oda'),kapi=q('#fh-kapi'),supm=q('#fh-supm');
 
 function alanHam(){return sayi(alan)}
-function alanDurum(){var a=alanHam();return !a?'bos':a<10?'az':a>200?'cok':'ok'}
+function alanDurum(){var a=alanHam();return !a?'bos':a<C.alan_min?'az':a>C.alan_max?'cok':'ok'}
 function alanGecerli(){return alanDurum()==='ok'?alanHam():0}
 function supTahmin(A,N,K){if(!A)return 0;N=Math.max(1,N||1);var c=N*4*Math.sqrt(A/N)-(K||N)*0.9;return Math.max(1,Math.ceil(c))}
 
@@ -303,9 +299,7 @@ function hesap(){
   if(hz('sokme')){alanGerek=true;ekle(H.sokme.ad,A,'m\\u00B2',H.sokme.fiyat,sec('mevcut')?'Mevcut: '+sec('mevcut'):'')}
   if(hz('atik')){alanGerek=true;ekle(H.atik.ad,A,'m\\u00B2',H.atik.fiyat)}
   if(hz('kapi'))ekle(H.kapi.ad,tam(kapi),'adet',H.kapi.fiyat);
-  if(sec('esya')==='tasima'){alanGerek=true;var kat=C.kat[sec('kat')],kc=kat?kat.carpan:1;
-    if(sec('asansor')==='var'&&C.asansor_varsa_kat_carpani_yok)kc=1;
-    ekle('E\\u015Fya ta\\u015F\\u0131ma',A,'m\\u00B2',C.esya_m2*kc,[kat?kat.ad:'',sec('asansor')?'asans\\u00F6r '+(sec('asansor')==='var'?'var':'yok'):''].filter(Boolean).join(', '))}
+  if(sec('esya')==='tasima'){alanGerek=true;ekle('E\\u015Fya ta\\u015F\\u0131ma',A,'m\\u00B2',C.esya_m2)}
   s.alanGerek=alanGerek;
   s.ara=s.kalem.reduce(function(t,k){return t+k.tutar},0);
   s.min=s.kalem.length>0&&s.ara<C.minimum;
@@ -319,7 +313,7 @@ function hesap(){
 function kilit(){var cok=alanDurum()==='cok';q('#fh-ozel').hidden=!cok;
   qa('.fh-adim',f).slice(1).concat([q('#fh-ozet'),q('#fh-bar')]).forEach(function(el){el.classList.toggle('fh-kilit',cok);if(cok)el.setAttribute('inert','');else el.removeAttribute('inert')});
   var u=q('.fh-uyari-alan');if(u&&alanDurum()!=='az')u.remove();return cok}
-function azUyar(){var ak=q('[data-alan="alan"]');if(alanDurum()==='az'&&!q('.fh-uyari-alan',ak)&&!ak.classList.contains('hata')){var p=document.createElement('p');p.className='fh-uyari-alan';p.textContent='Minimum 10 m\\u00B2 girmelisiniz.';ak.appendChild(p)}}
+function azUyar(){var ak=q('[data-alan="alan"]');if(alanDurum()==='az'&&!q('.fh-uyari-alan',ak)&&!ak.classList.contains('hata')){var p=document.createElement('p');p.className='fh-uyari-alan';p.textContent='Minimum '+C.alan_min+' m\\u00B2 girmelisiniz.';ak.appendChild(p)}}
 function goster(){kilit();
   var mon=hz('montaj'),sup=hz('supurgelik');
   qa('[data-detay]',f).forEach(function(d){d.hidden=!hz(d.getAttribute('data-detay'))});
@@ -333,7 +327,7 @@ function goster(){kilit();
 function ciz(){
   goster();var s=hesap(),h='';
   s.kalem.forEach(function(k){h+='<div class="fh-satir"><span>'+k.ad+'<small>'+miktar(k.mik,k.birim)+(k.alt?' \\u00B7 '+k.alt:'')+'</small></span><span>'+tl(k.tutar)+'</span></div>'});
-  if(!h&&alanDurum()==='az')h='<p class="fh-bos">Fiyat i\\u00E7in en az 10 m\\u00B2 girin.</p>';
+  if(!h&&alanDurum()==='az')h='<p class="fh-bos">Fiyat i\\u00E7in en az '+C.alan_min+' m\\u00B2 girin.</p>';
   if(!h){var bos=!q('input[name="hz"]:checked',f)?'Fiyat\\u0131 g\\u00F6rmek i\\u00E7in toplam alan\\u0131 girip hizmet se\\u00E7in.':(s.alanGerek&&!s.A?'Fiyat\\u0131 g\\u00F6rmek i\\u00E7in toplam alan\\u0131 girin.':'Fiyat\\u0131 g\\u00F6rmek i\\u00E7in se\\u00E7ti\\u011Finiz hizmetin miktar\\u0131n\\u0131 girin.');h='<p class="fh-bos">'+bos+'</p>'}
   else if(s.alanGerek&&!s.A)h+='<p class="fh-bos">Metrekareye ba\\u011Fl\\u0131 kalemler i\\u00E7in toplam alan\\u0131 girin.</p>';
   q('#fh-satirlar').innerHTML=h;
@@ -349,12 +343,11 @@ function denetle(){
   hataTemizle();var s=hesap(),E=[];
   function hata(ad,msg){var k=q('[data-alan="'+ad+'"]',f);if(!k)return;k.classList.add('hata');var p=document.createElement('p');p.className='fh-hata';p.textContent=msg;k.appendChild(p);E.push(k)}
   if(!q('input[name="hz"]:checked',f))hata('hz','En az bir hizmet se\\u00E7in.');
-  if(alanDurum()==='az')hata('alan','Minimum 10 m\\u00B2 girmelisiniz.');else if(s.alanGerek&&!s.A)hata('alan','Toplam alan\\u0131 girin.');
+  if(alanDurum()==='az')hata('alan','Minimum '+C.alan_min+' m\\u00B2 girmelisiniz.');else if(s.alanGerek&&!s.A)hata('alan','Toplam alan\\u0131 girin.');
   if(hz('supurgelik')&&!hz('montaj')){if(sec('supuz')==='metre'&&!sayi(supm))hata('supm','S\\u00FCp\\u00FCrgelik uzunlu\\u011Funu girin.');if(sec('supuz')!=='metre'&&!tam(oda))hata('fh-oda','Tahmin i\\u00E7in oda say\\u0131s\\u0131n\\u0131 girin.')}
   if(hz('kapi')&&!tam(kapi))hata('fh-kapi','Kap\\u0131 say\\u0131s\\u0131n\\u0131 girin.');
   if(!q('#fh-urun-adim').hidden&&!sec('urun'))hata('urun','Bir se\\u00E7enek i\\u015Faretleyin.');
   if(!sec('esya'))hata('esya','E\\u015Fya durumunu se\\u00E7in.');
-  if(sec('esya')==='tasima'){if(!sec('kat'))hata('kat','Kat\\u0131 se\\u00E7in.');if(!sec('asansor'))hata('asansor','Se\\u00E7in.')}
   if(!q('#fh-ad').value.trim())hata('ad','Ad\\u0131n\\u0131z\\u0131 yaz\\u0131n.');
   return E;
 }
@@ -375,7 +368,6 @@ function mesaj(){
   if(!q('#fh-urun-adim').hidden&&sec('urun'))d.push('\\u00DCr\\u00FCn: '+secAd('urun'));
   if(sec('mekan'))d.push('Mek\\u00E2n: '+sec('mekan'));
   if(sec('esya'))d.push('E\\u015Fya: '+secAd('esya'));
-  if(sec('kat')||sec('asansor'))d.push('Eri\\u015Fim: '+[secAd('kat'),sec('asansor')?'asans\\u00F6r '+sec('asansor'):''].filter(Boolean).join(', '));
   var z=sec('zaman');if(z)d.push('Zaman: '+(z==='tarih'?(q('#fh-tarih').value?q('#fh-tarih').value.split('-').reverse().join('.'):'Belirli bir tarih'):z));
   var n=q('#fh-not').value.trim();if(n)d.push('Not: '+n);
   L=L.concat(d);
