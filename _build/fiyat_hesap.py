@@ -4,6 +4,7 @@
 FİYATLAR BURADA: birim fiyatlar ve çarpanlar yalnızca FIYAT sözlüğünden okunur.
 """
 import json
+import cizim as CZ
 
 FIYAT = {
     "minimum": 2500,   # toplam bunun altında kalırsa minimum iş bedeli uygulanır
@@ -25,7 +26,7 @@ FIYAT = {
     # "Eşyalı, siz taşıyın" seçilince metrekare başına ek ücret
     "esya_m2": 20,
     # "Hayır, keşif sonrası sizin getirmenizi istiyorum" seçilince sabit ek ücret
-    "urun_getir": 500,
+    "urun_getir": 1000,
 }
 
 IKON = {
@@ -100,7 +101,7 @@ def _alt_sec(id_, baslik, alt):
     return ('<label class="fh-alt-sec"><input type="checkbox" id="%s"><span class="fh-kutu">%s</span><span><b>%s</b><small>%s</small></span></label>') % (id_, TIK, baslik, alt)
 
 
-def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel, logo):
+def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel, logo, sb="", sb_key=""):
     from urllib.parse import quote
     H = FIYAT["hizmet"]
     sekil = '<div class="fh-desen" role="radiogroup">%s</div>' % "".join(
@@ -125,11 +126,12 @@ def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel, logo):
             ("Hayır, keşif sonrası alacağım", "Hayır, keşif sonrası alacağım"), ("getir", "Hayır, keşif sonrası sizin getirmenizi istiyorum")]
     logo2 = logo.replace('id="lg1"', 'id="fl1"').replace('id="lg2"', 'id="fl2"').replace("url(#lg1)", "url(#fl1)").replace("url(#lg2)", "url(#fl2)")
 
-    html = """<section class="fh-hero">
+    html = """<section class="fh-hero"><div class="fh-hero-ic">
   <div class="hero-badge">Laminat Parke</div>
   <h1>Fiyat <em>Hesapla</em></h1>
   <p>Ölçünüzü ve istediğiniz hizmetleri girin, size özel fırsat fiyatını hemen görün. Teklifinizi tek dokunuşla WhatsApp'tan bize gönderin.</p>
-</section>
+  <button type="button" class="fh-ara-btn" id="fh-ara-ac">%(ikon_tel)s Sizi Arayalım</button>
+</div></section>
 <div class="fh-wrap">
 <p class="fh-lead">Detaylı fiyat bilgisi için hizmet ve ürün seçiniz</p>
 <form class="fh-form" id="fh" novalidate onsubmit="return false">
@@ -140,6 +142,7 @@ def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel, logo):
       <div class="fh-k" data-alan="alan"><label class="fh-l" for="fh-alan">Toplam alan</label><div class="fh-giris"><input id="fh-alan" type="number" inputmode="decimal" min="%(amin)s" step="any" placeholder="Örn. 45" autocomplete="off"><span class="fh-bir">m²</span></div></div>
       %(oda)s
     </div>
+    %(ya_ac)s
     <div class="fh-ozel" id="fh-ozel" role="alert" hidden><b>%(ust)s m² ve üzeri size özel tekliflerimiz için lütfen bizimle iletişime geçin.</b>
       <div class="fh-ozel-b"><a href="tel:%(tel)s" class="fh-ozel-tel">%(ikon_tel)s %(telg)s</a><a href="https://wa.me/%(wa)s?text=%(ozel_wa)s" class="fh-ozel-wa" target="_blank" rel="noopener">%(ikon_wa)s WhatsApp</a></div></div>
   </div>
@@ -173,6 +176,7 @@ def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel, logo):
   <div class="fh-adim">
     <div class="fh-adim-b"><span class="fh-no" data-no>6</span><h2>Size Nasıl Hitap Edelim?</h2></div>
     <div class="fh-k" data-alan="ad"><label class="fh-l" for="fh-ad">Ad soyad</label><div class="fh-giris"><input id="fh-ad" type="text" autocomplete="name" placeholder="Adınız ve soyadınız"></div></div>
+    <div class="fh-k" data-alan="tel"><label class="fh-l" for="fh-tel">Telefon <span class="fh-ops">(isteğe bağlı)</span></label><div class="fh-giris"><input id="fh-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx"></div></div>
     <div class="fh-k"><label class="fh-l" for="fh-not">Not <span class="fh-ops">(isteğe bağlı)</span></label><textarea id="fh-not" rows="3" placeholder="Eklemek istediğiniz bir şey varsa yazın"></textarea></div>
     <label class="fh-renk"><input type="checkbox" id="fh-renk"><span class="fh-kutu">%(tik)s</span><span><b>Ücretsiz renk denemesi istiyorum</b><small>Odanızın fotoğrafını gönderin, farklı parke renklerinin odanızda nasıl duracağını sizin için ücretsiz hazırlayalım.</small></span></label>
   </div>
@@ -184,6 +188,7 @@ def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel, logo):
     <div class="fh-fis-no"><span>Teklif No</span><b id="fh-no">—</b><span id="fh-tarih-fis"></span></div>
   </div>
   <div id="fh-satirlar"><p class="fh-bos">Fiyatı görmek için toplam alanı girip hizmet seçin.</p></div>
+  <div class="fh-cizimler" id="fh-cizimler" hidden></div>
   <div class="fh-ara" id="fh-ara" hidden><span>Ara toplam</span><span id="fh-ara-t"></span></div>
   <p class="fh-min" id="fh-min" hidden>Minimum iş bedeli uygulandı.</p>
   <div class="fh-toplam">
@@ -195,11 +200,24 @@ def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel, logo):
   <ul class="fh-notlar" id="fh-notlar"></ul>
   <a href="https://wa.me/%(wa)s" class="fh-gonder" id="fh-gonder" target="_blank" rel="noopener">%(ikon_wa)s Teklifi WhatsApp'tan Gönder</a>
   <p class="fh-hata-ozet" id="fh-hata-ozet" hidden>Lütfen işaretli alanları doldurun.</p>
+  <div class="fh-tamam" id="fh-tamam" hidden role="status"></div>
+  <p class="fh-kvkk">Gönderdiğiniz bilgiler teklifinizi hazırlamak için <a href="/kvkk.html" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a> kapsamında işlenir.</p>
   <p class="fh-alt">Keşif ve teklif ücretsizdir. Zemin düzeltme (şap, tesviye) hizmetimiz yoktur; zeminin parkeye uygunluğunu keşif sonunda size bildiriyoruz.</p>
   <button type="button" class="fh-sifirla" id="fh-sifirla">Formu temizle</button>
 </aside>
 
 <div class="fh-bar" id="fh-bar"><div class="fh-bar-t"><span id="fh-bar-l">Toplam</span><b id="fh-bar-t">0 ₺</b></div><a href="#fh-ozet" class="fh-bar-git">Özet ve Gönder<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg></a></div>
+<div class="fh-m" id="fh-ara-m" hidden role="dialog" aria-modal="true" aria-labelledby="fh-ara-bas"><div class="fh-m-kutu">
+  <div class="fh-m-ust"><h2 id="fh-ara-bas">Sizi Arayalım</h2><button type="button" class="fh-m-kapat" data-m-kapat aria-label="Kapat">✕</button></div>
+  <div id="fh-ara-form"><p class="fh-m-alt">Adınızı ve numaranızı bırakın, en kısa sürede sizi arayalım.</p>
+   <div class="fh-k"><label class="fh-l" for="fh-ara-ad">Ad soyad</label><div class="fh-giris"><input id="fh-ara-ad" type="text" autocomplete="name" placeholder="Adınız ve soyadınız"></div></div>
+   <div class="fh-k"><label class="fh-l" for="fh-ara-tel">Telefon</label><div class="fh-giris"><input id="fh-ara-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="05xx xxx xx xx"></div></div>
+   <p class="fh-hata" id="fh-ara-hata" hidden></p>
+   <button type="button" class="fh-m-gonder" id="fh-ara-gonder">Beni Arayın</button>
+   <p class="fh-kvkk">Bilgileriniz yalnızca sizi aramak için <a href="/kvkk.html" target="_blank" rel="noopener">KVKK Aydınlatma Metni</a> kapsamında işlenir.</p></div>
+  <div id="fh-ara-ok" class="fh-m-ok" hidden><b>Talebiniz bize ulaştı.</b><p>En kısa sürede sizi arayacağız. Bu arada fiyatınızı hesaplamaya devam edebilirsiniz.</p><button type="button" class="fh-m-gonder" data-m-kapat>Tamam</button></div>
+ </div></div>
+%(ya_modal)s
 <div class="fh-linkler" role="navigation" aria-label="Laminat parke sayfaları">%(linkler)s</div>
 </div>""" % dict(
         oda=_adet("fh-oda", "Oda / bölüm sayısı"),
@@ -208,17 +226,20 @@ def govde(wa_no, ikon_wa, parke_linkleri, tel, tel_gorunen, ikon_tel, logo):
         mekan=_grup("Mekân türü", _secim("mekan", [("Ev / daire", "Ev / daire"), ("Villa", "Villa"), ("İşyeri / ofis", "İşyeri / ofis"), ("Otel / pansiyon", "Otel / pansiyon")])),
         esya=_grup("Eşya durumu", _secim("esya", [("bos", "Odalar boş"), ("bosaltirim", "Eşyalı, ben boşaltırım"), ("tasima", "Eşyalı, siz taşıyın")]), ad="esya"),
         zaman=_secim("zaman", [("Esnek", "Esnek"), ("Bu hafta", "Bu hafta"), ("Bu ay", "Bu ay"), ("tarih", "Belirli bir tarih")]),
-        tik=TIK, wa=wa_no, ikon_wa=ikon_wa, linkler=parke_linkleri, tel=tel, telg=tel_gorunen, ikon_tel=ikon_tel, logo=logo2,
+        tik=TIK, wa=wa_no, ikon_wa=ikon_wa, ya_ac=CZ.LAUNCHER, ya_modal=CZ.MODAL, linkler=parke_linkleri, tel=tel, telg=tel_gorunen, ikon_tel=ikon_tel, logo=logo2,
         ust=FIYAT['alan_max'] + 1, amin=FIYAT['alan_min'],
         ozel_wa=quote("Merhaba, %d m²'nin üzerinde bir alan için laminat parke teklifi almak istiyorum." % FIYAT['alan_max']))
-    return html + "<style>%s</style>" % CSS + JS.replace("__C__", json.dumps(FIYAT, ensure_ascii=False)).replace("__WA__", wa_no)
+    C = dict(FIYAT, sb=sb, sbKey=sb_key, tel=tel, telG=tel_gorunen)
+    return html + "<style>%s%s</style>" % (CSS, CZ.CSS) + JS.replace("__C__", json.dumps(C, ensure_ascii=False)).replace("__WA__", wa_no) + CZ.JS
 
 
 CSS = """
 [hidden]{display:none !important}
-.fh-hero{position:relative;isolation:isolate;overflow:hidden;padding:34px 5% 10px;text-align:center}
-.fh-hero::before{content:'';position:absolute;inset:-14px;z-index:-2;background:url(/assets/parke/salon-960.webp) center 62%/cover;filter:blur(3px) saturate(1.05);opacity:.42}
-.fh-hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(255,246,232,.62) 0%,rgba(248,250,252,.9) 70%,#F8FAFC 100%)}
+.fh-hero{position:relative;isolation:isolate;overflow:hidden;padding:26px 4% 30px;text-align:center}
+.fh-hero-ic{max-width:600px;margin:0 auto;padding:20px 18px 18px;border-radius:20px;background:rgba(255,255,255,.66);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);border:1px solid rgba(255,255,255,.75);box-shadow:0 18px 40px rgba(60,40,20,.16)}
+@media(min-width:768px){.fh-hero{padding:48px 4% 54px}.fh-hero::before{background-image:url(/assets/parke/salon-1440.webp)!important}}
+.fh-hero::before{content:'';position:absolute;inset:0;z-index:-2;background:url(/assets/parke/salon-960.webp) center 65%/cover}
+.fh-hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(255,246,232,.10) 0%,rgba(255,246,232,.05) 70%,#F8FAFC 100%)}
 .fh-hz-k>label,.fh-renk,.fh-alt-sec{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .fh-hz-k>label input,.fh-renk input,.fh-alt-sec input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .fh-hz-k>label b,.fh-renk b,.fh-alt-sec b{display:block;font:800 1.08rem/1.15 var(--fd);color:#0F1E3C;letter-spacing:.01em}
@@ -258,7 +279,7 @@ CSS = """
 .fh-satir>span:last-child{flex:none;font-weight:700;white-space:nowrap}
 .fh-ara{display:flex;justify-content:space-between;padding:10px 0 0;font-size:.86rem;color:#475569}
 .fh-min{margin:6px 0 0;font-size:.8rem;font-weight:600;color:#B45309}
-.fh-toplam{margin-top:14px;padding:14px 14px 12px;border-radius:12px;background:#0F1E3C;color:#fff}
+.fh-toplam{margin-top:14px;padding:14px 14px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(46,70,112,.93),rgba(68,96,140,.88));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;box-shadow:0 10px 26px rgba(46,70,112,.25)}
 .fh-liste{display:flex;justify-content:space-between;align-items:baseline;font-size:.84rem;color:rgba(255,255,255,.6)}
 .fh-liste s{font-weight:700;text-decoration-thickness:2px;text-decoration-color:#F87171}
 .fh-firsat{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:4px}
@@ -270,6 +291,26 @@ CSS = """
 .fh-notlar li::before{content:'';position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:50%;background:#D97706}
 .fh-hata-ozet{margin:10px 0 0;font-size:.82rem;font-weight:600;color:#DC2626;text-align:center}
 .fh-alt{margin:14px 0 0;font-size:.74rem;line-height:1.55;color:#64748B}
+.fh-ara-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;margin-top:14px;min-height:48px;padding:0 22px;border:1px solid rgba(255,255,255,.3);border-radius:12px;background:rgba(46,70,112,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font:700 .98rem 'Inter',system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 24px rgba(46,70,112,.25)}
+.fh-ara-btn svg{width:18px;height:18px;stroke:#fff;fill:none}
+.fh-m{position:fixed;inset:0;z-index:2100;display:flex;align-items:flex-end;justify-content:center;background:rgba(15,30,60,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+@media(min-width:620px){.fh-m{align-items:center;padding:20px}}
+.fh-m[hidden]{display:none !important}
+.fh-m-kutu{width:100%;max-width:440px;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;background:#fff;display:grid;gap:12px;box-shadow:0 -10px 40px rgba(15,30,60,.25)}
+@media(min-width:620px){.fh-m-kutu{border-radius:20px}}
+.fh-m-kutu>div{display:grid;gap:12px}
+.fh-m-ust{display:flex;justify-content:space-between;align-items:center}
+.fh-m-ust h2{margin:0;font:800 1.45rem/1 var(--fd);color:#0F1E3C}
+.fh-m-kapat{width:40px;height:40px;border-radius:10px;border:1px solid #E2E8F0;background:#fff;font-size:1.1rem;cursor:pointer;color:#334155}
+.fh-m-alt{margin:0;font-size:.88rem;line-height:1.5;color:#475569}
+.fh-m-gonder{min-height:52px;border:0;border-radius:12px;background:linear-gradient(135deg,#D97706,#B45309);color:#fff;font:800 1.08rem/1 var(--fd);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.fh-m-gonder:disabled{opacity:.6}
+.fh-m-ok b{font:800 1.2rem/1.2 var(--fd);color:#15803D}
+.fh-m-ok p{margin:0;font-size:.9rem;line-height:1.5;color:#475569}
+.fh-kvkk{margin:8px 0 0;font-size:.7rem;line-height:1.5;color:#94A3B8;text-align:center}
+.fh-kvkk a{color:#64748B;text-decoration:underline}
+.fh-tamam{margin-top:12px;padding:12px 14px;border-radius:12px;background:#ECFDF5;border:1px solid #6EE7B7;color:#065F46;font-size:.84rem;line-height:1.5}
+.fh-tamam b{display:block;font-size:.9rem}
 .fh-sifirla{display:block;margin:12px auto 0;border:0;background:none;padding:6px;font:600 .78rem 'Inter',system-ui,sans-serif;color:#94A3B8;text-decoration:underline;cursor:pointer}
 .fh-sifirla:hover{color:#B45309}
 
@@ -349,7 +390,7 @@ input:focus-visible+.fh-kutu{outline:3px solid rgba(217,119,6,.45);outline-offse
 .fh-linkler a{display:inline-flex;align-items:center;min-height:38px;padding:0 13px;border-radius:100px;border:1px solid #E2E8F0;background:#fff;font-size:.8rem;font-weight:600;color:#475569}
 .fh-linkler a:hover{border-color:#D97706;color:#B45309}
 .float-btns{display:none !important}
-.fh-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:900;padding:9px max(12px,calc((100% - 760px)/2 + 5%)) calc(9px + env(safe-area-inset-bottom,0px)) max(16px,calc((100% - 760px)/2 + 5%));background:linear-gradient(90deg,rgba(15,30,60,.98),rgba(26,48,96,.98));border-top:2px solid #F59E0B;transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .3s}
+.fh-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:900;padding:9px max(12px,calc((100% - 760px)/2 + 5%)) calc(9px + env(safe-area-inset-bottom,0px)) max(16px,calc((100% - 760px)/2 + 5%));background:rgba(46,70,112,.74);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);border-top:2px solid rgba(245,158,11,.85);transition:transform .35s cubic-bezier(.16,1,.3,1),opacity .3s}
 .fh-bar.gizli{transform:translateY(110%);opacity:0;pointer-events:none}
 .fh-bar-t{display:flex;flex-direction:column;gap:3px}
 .fh-bar-t span{font:700 .62rem/1 'Inter',system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.65)}
@@ -381,10 +422,21 @@ var B=new Date(),GUN=B.getFullYear()+'-'+('0'+(B.getMonth()+1)).slice(-2)+'-'+('
 var TARIH=GUN.split('-').reverse().join('.'),NO='';
 function yeniNo(){NO='GT-'+GUN.slice(5,7)+GUN.slice(8,10)+'-'+(1000+Math.floor(Math.random()*9000))}
 
+/* ERP bağlantısı (Supabase web_parke): ziyaret, ilk hesap, numara, arama talebi, teklif */
+var OTURUM=(function(){try{var o=sessionStorage.getItem('gt-fh-o');if(!o){o='fh'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);sessionStorage.setItem('gt-fh-o',o)}return o}catch(e){return ''}})();
+var BEN=(function(){try{var m=location.search.match(/[?&]ben=([01])/);if(m)localStorage.setItem('gt-ben',m[1]);return localStorage.getItem('gt-ben')==='1'}catch(e){return false}})();
+var GELIS=(function(){try{var g=sessionStorage.getItem('gt-fh-g');if(g==null){var r=document.referrer?new URL(document.referrer):null;g=r?(r.host===location.host?r.pathname:r.host):'';sessionStorage.setItem('gt-fh-g',g)}return g}catch(e){return ''}})();
+function reklamMi(){try{return sessionStorage.getItem('gt_reklam')==='1'||/[?&](gclid|gbraid|wbraid)=/.test(location.search)}catch(e){return false}}
+function erp(tur,veri){var b={tur:tur,oturum:OTURUM,gelis:GELIS,reklam:reklamMi()};for(var k in veri)b[k]=veri[k];var g=JSON.stringify({p:b});
+  if(!C.sb)return Promise.resolve({ok:false});
+  return fetch(C.sb+'/rest/v1/rpc/web_parke',{method:'POST',keepalive:g.length<60000,headers:{'Content-Type':'application/json',apikey:C.sbKey,Authorization:'Bearer '+C.sbKey},body:g})
+    .then(function(r){return r.ok?r.json():{ok:false}}).catch(function(){return {ok:false}})}
+var ODALAR=[];
+
 function alanDurum(){var a=sayi(alan);return !a?'bos':a<C.alan_min?'az':a>C.alan_max?'cok':'ok'}
 function alanGecerli(){return alanDurum()==='ok'?sayi(alan):0}
 function otoDoldur(){
-  if(kapi.dataset.elle!=='1'){var n=tam(oda);kapi.value=n?n:''}
+  if(kapi.dataset.elle!=='1'){var n=tam(oda);kapi.value=n?n:1}
   if(supm.dataset.elle!=='1'){var A=alanGecerli(),N=tam(oda),K=hz('kapi')&&tam(kapi)?tam(kapi):N;
     supm.value=(A&&N)?Math.max(1,Math.ceil(N*4*Math.sqrt(A/N)-K*0.9)):''}
 }
@@ -434,7 +486,7 @@ function goster(){kilit();
   else sn.textContent=supm.value?'Alan ve oda sayısından tahmin edildi; biliyorsanız değiştirin.':'Alanı ve oda sayısını girin, uzunluğu tahmin edelim ya da metreyi kendiniz yazın.';
   var kn=q('#fh-kapi-not');
   if(kapi.dataset.elle==='1')kn.innerHTML=tam(oda)?'<button type="button" data-oto="fh-kapi">Oda sayısına eşitle</button>':'';
-  else kn.textContent=kapi.value?'Oda sayısına göre dolduruldu; farklıysa değiştirin.':'';
+  else kn.textContent=tam(oda)?'Oda sayısına göre dolduruldu; farklıysa değiştirin.':'Kapı sayınızı yazın ya da + / − ile değiştirin.';
 }
 
 var gos=0,anim=0;
@@ -465,14 +517,26 @@ function ciz(){
   var bt=tam(q('#fh-butce'));q('#fh-butce-s').hidden=!bt;q('#fh-butce-t').textContent=tl(bt);
   q('#fh-notlar').innerHTML=s.not.map(function(n){return '<li>'+n+'</li>'}).join('');
   q('#fh-no').textContent=NO;q('#fh-tarih-fis').textContent=TARIH;
+  cizimOzet();
+  if(s.kalem.length&&!BEN){clearTimeout(hesapZ);hesapZ=setTimeout(hesapBildir,4000)}
 }
+var hesapZ=0;
+function kisaOzet(s){return (s.A?NF1.format(s.A)+' m² · ':'')+s.kalem.map(function(k){return k.ad}).join(', ')}
+function hesapBildir(){try{if(sessionStorage.getItem('gt-fh-h'))return;sessionStorage.setItem('gt-fh-h','1')}catch(e){}var s=hesap();if(s.kalem.length)erp('hesap',{toplam:s.firsat,ozet:kisaOzet(s)})}
+function cizimOzet(){var k=q('#fh-cizimler'),a=q('#ya-ac'),alt=q('#ya-ac-alt');
+  if(!ODALAR.length){k.hidden=true;k.innerHTML='';if(a)a.classList.remove('dolu');if(alt)alt.textContent='Odanız düzgün değil mi? Çizerek hesaplayın.';return}
+  k.hidden=false;k.innerHTML=ODALAR.map(function(o){return '<figure>'+o.svg+'<figcaption>'+o.ad.replace(/[<>&]/g,'')+' · '+NF1.format(o.alan)+' m²</figcaption></figure>'}).join('');
+  var t=ODALAR.reduce(function(x,o){return x+o.alan},0);if(a)a.classList.add('dolu');if(alt)alt.textContent=ODALAR.length+' oda aktarıldı · '+NF1.format(Math.round(t*10)/10)+' m² · düzenlemek için dokunun'}
+window.FHC={aktar:function(d){alan.value=d.alan;oda.value=d.oda;if(d.supm){supm.value=d.supm;supm.dataset.elle='1'}if(d.kapi){kapi.value=d.kapi;kapi.dataset.elle='1'}
+  ODALAR=d.odalar||[];hataTemizle();var u=q('.fh-uyari-alan');if(u)u.remove();azUyar();ciz();kaydet();
+  setTimeout(function(){q('[data-alan="hz"]').scrollIntoView({behavior:'smooth',block:'start'})},200)}};
 
 /* form hafızası: yalnızca bu cihazda saklanır */
 function kaydet(){try{var d={no:NO,gun:GUN,v:{},r:{},c:{},hz:[],elle:{}};
   qa('input[type=number],input[type=text],input[type=date],textarea',f).forEach(function(i){if(i.id&&i.value)d.v[i.id]=i.value});
   qa('input[type=radio]:checked',f).forEach(function(i){d.r[i.name]=i.value});
   qa('input[type=checkbox]:checked',f).forEach(function(i){if(i.name==='hz')d.hz.push(i.value);else if(i.id)d.c[i.id]=1});
-  [supm,kapi].forEach(function(i){if(i.dataset.elle==='1')d.elle[i.id]=1});
+  [supm,kapi].forEach(function(i){if(i.dataset.elle==='1')d.elle[i.id]=1});d.odalar=ODALAR;
   localStorage.setItem(ANAH,JSON.stringify(d))}catch(e){}}
 function yukle(){var d=null;try{d=JSON.parse(localStorage.getItem(ANAH)||'null')}catch(e){}
   if(!d){yeniNo();return}
@@ -482,6 +546,7 @@ function yukle(){var d=null;try{d=JSON.parse(localStorage.getItem(ANAH)||'null')
   qa('input[name="hz"]',f).forEach(function(i){i.checked=(d.hz||[]).indexOf(i.value)>-1});
   Object.keys(d.c||{}).forEach(function(id){var i=document.getElementById(id);if(i)i.checked=true});
   Object.keys(d.elle||{}).forEach(function(id){var i=document.getElementById(id);if(i)i.dataset.elle='1'});
+  if(Array.isArray(d.odalar))ODALAR=d.odalar;
 }
 
 function hataTemizle(){qa('.hata',f).forEach(function(x){x.classList.remove('hata')});qa('.fh-hata',f).forEach(function(x){x.remove()});q('#fh-hata-ozet').hidden=true}
@@ -503,6 +568,7 @@ function mesaj(){
   var s=hesap(),L=['Merhaba, laminat parke fiyat hesaplama sayfasından teklif gönderiyorum.',''];
   L.push('*Teklif No:* '+NO+' ('+TARIH+')');
   L.push('*Ad soyad:* '+q('#fh-ad').value.trim());
+  var tl2=q('#fh-tel').value.trim();if(tl2)L.push('*Telefon:* '+tl2);
   L.push('*Toplam alan:* '+(s.A?NF1.format(s.A)+' m²':'-')+(s.N?' · '+s.N+' oda/bölüm':''));
   L.push('','*Hizmetler:*');
   s.kalem.forEach(function(k){L.push('• '+k.ad+(k.alt?' ('+k.alt+')':'')+': '+(k.mik?miktar(k.mik,k.birim)+' → ':'')+tl(k.tutar))});
@@ -517,6 +583,7 @@ function mesaj(){
   if(sec('esya'))L.push('Eşya: '+secAd('esya'));
   var z=sec('zaman');if(z)L.push('Zaman: '+(z==='tarih'?(q('#fh-tarih').value?q('#fh-tarih').value.split('-').reverse().join('.'):'Belirli bir tarih'):z));
   var n=q('#fh-not').value.trim();if(n)L.push('Not: '+n);
+  if(ODALAR.length){L.push('','*Oda ölçüleri:*');ODALAR.forEach(function(o){L.push('• '+o.ad+': '+NF1.format(o.alan)+' m² ('+o.ozet+')')})}
   if(isa('fh-renk'))L.push('','Ücretsiz renk denemesi istiyorum, oda fotoğraflarını bu mesajın ardından gönderiyorum.');
   return L.join('\n');
 }
@@ -535,8 +602,43 @@ alan.addEventListener('blur',azUyar);alan.addEventListener('change',azUyar);
 var tr=q('#fh-tarih');if(tr)tr.min=GUN;
 q('#fh-gonder').addEventListener('click',function(e){var E=denetle();
   if(E.length){e.preventDefault();e.stopImmediatePropagation();q('#fh-hata-ozet').hidden=false;E[0].scrollIntoView({behavior:'smooth',block:'center'});var i=q('input:not([type=radio]):not([type=checkbox]),textarea',E[0]);if(i)setTimeout(function(){i.focus({preventScroll:true})},350);return}
-  this.href='https://wa.me/'+WA+'?text='+encodeURIComponent(mesaj());},true);
+  var m=mesaj();this.href='https://wa.me/'+WA+'?text='+encodeURIComponent(m);teklifGonder(m);},true);
+var sonPaket='';
+function teklifGonder(m){var s=hesap(),d={alan:s.A,oda:s.N,hizmetler:qa('input[name="hz"]:checked',f).map(function(i){return i.value}),
+   sekil:hz('montaj')?secAd('sekil'):'',silte:hz('montaj')&&isa('fh-silte'),zemin:sec('zemin'),mevcut:sec('mevcut'),atik:hz('sokme')&&isa('fh-atik'),
+   kapi:hz('kapi')?tam(kapi):0,supurgelik_m:hz('supurgelik')?sayi(supm):0,suptur:sec('suptur'),urun:!q('#fh-urun-adim').hidden?secAd('urun'):'',
+   mekan:sec('mekan'),esya:secAd('esya'),zaman:sec('zaman')==='tarih'?(q('#fh-tarih').value||'Belirli bir tarih'):sec('zaman'),not:q('#fh-not').value.trim(),
+   renk:isa('fh-renk'),minimum:s.min,ara:s.ara,indirim:s.indirim};
+  var P={teklif_no:NO,ad:q('#fh-ad').value.trim(),tel:q('#fh-tel').value.trim(),toplam:s.firsat,liste:s.liste,alan:s.A,butce:tam(q('#fh-butce'))||null,
+   ozet:kisaOzet(s),kalemler:s.kalem,detay:d,cizimler:ODALAR,mesaj:m};
+  var imza=JSON.stringify(P),k=q('#fh-tamam');k.hidden=false;
+  k.innerHTML='<b>WhatsApp açılıyor…</b>Açılan mesajı göndermeyi unutmayın.';
+  if(imza===sonPaket){k.innerHTML='<b>Teklifiniz bize ulaştı ('+NO+').</b>WhatsApp\'ta açılan mesajı göndermeyi unutmayın; fotoğraf eklemek isterseniz oradan iletebilirsiniz.';return}
+  erp('teklif',P).then(function(r){if(r&&r.ok){sonPaket=imza;k.innerHTML='<b>Teklifiniz bize ulaştı ('+NO+').</b>WhatsApp\'ta açılan mesajı göndermeyi unutmayın; fotoğraf eklemek isterseniz oradan iletebilirsiniz.'}
+    else k.innerHTML='<b>WhatsApp\'ta açılan mesajı gönderin.</b>Teklifiniz mesajla birlikte bize ulaşacak.'})}
+
+/* numara yazılınca (gönderilmese de) bildirim */
+var telInp=q('#fh-tel'),telZ=0,telGiden={};
+function telKontrol(){var t=telInp.value.replace(/[^0-9+]/g,''),r=t.replace(/\D/g,'');if(BEN||r.length<10||r.length>13||telGiden[r])return;telGiden[r]=1;erp('numara',{tel:t,ad:q('#fh-ad').value.trim()})}
+telInp.addEventListener('input',function(){clearTimeout(telZ);telZ=setTimeout(telKontrol,1800)});telInp.addEventListener('blur',telKontrol);
+
+/* Sizi Arayalım penceresi */
+var aM=q('#fh-ara-m'),aOnce=null;
+function aAc(){aOnce=document.activeElement;aM.hidden=false;q('#fh-ara-form').hidden=false;q('#fh-ara-ok').hidden=true;q('#fh-ara-hata').hidden=true;
+  if(!q('#fh-ara-ad').value)q('#fh-ara-ad').value=q('#fh-ad').value;if(!q('#fh-ara-tel').value)q('#fh-ara-tel').value=telInp.value;setTimeout(function(){q('#fh-ara-ad').focus()},40)}
+function aKapat(){aM.hidden=true;if(aOnce&&aOnce.focus)aOnce.focus()}
+q('#fh-ara-ac').addEventListener('click',aAc);
+aM.addEventListener('click',function(e){if(e.target===aM||e.target.closest('[data-m-kapat]'))aKapat()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!aM.hidden)aKapat()});
+q('#fh-ara-gonder').addEventListener('click',function(){var ad=q('#fh-ara-ad').value.trim(),t=q('#fh-ara-tel').value.trim(),r=t.replace(/\D/g,''),h=q('#fh-ara-hata'),b=this;
+  if(ad.length<2||r.length<10){h.textContent=ad.length<2?'Adınızı yazın.':'Telefon numaranızı eksiksiz yazın.';h.hidden=false;return}
+  h.hidden=true;b.disabled=true;b.textContent='Gönderiliyor…';
+  erp('ara',{ad:ad,tel:t}).then(function(s){b.disabled=false;b.textContent='Beni Arayın';
+    if(s&&s.ok){q('#fh-ara-form').hidden=true;q('#fh-ara-ok').hidden=false;try{if(window.gtag)gtag('event','arama_talebi')}catch(e){}}
+    else{h.innerHTML='Talep şu an iletilemedi. Lütfen bizi arayın: <a href="tel:'+C.tel+'">'+C.telG+'</a>';h.hidden=false}})});
+if(!BEN)erp('ziyaret',{});
 q('#fh-sifirla').addEventListener('click',function(){try{localStorage.removeItem(ANAH)}catch(e){}
+  try{localStorage.removeItem('gt-fh-ya')}catch(e){}ODALAR=[];q('#fh-tamam').hidden=true;
   f.reset();delete supm.dataset.elle;delete kapi.dataset.elle;hataTemizle();yeniNo();gos=0;ciz();f.scrollIntoView({behavior:'smooth',block:'start'})});
 yukle();ciz();
 var oz=q('#fh-ozet'),bar=q('#fh-bar');

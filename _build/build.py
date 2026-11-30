@@ -73,7 +73,7 @@ GT_CSS = kucult(""".gt-git{display:inline-flex;align-items:center;gap:9px;min-he
 .gt-git-wrap{margin-top:14px;}
 .hero .gt-git-wrap{display:flex;justify-content:center;}
 /* Telefon numarası üst çubukta, her ekranda görünür (tüm branş ve bölge siteleri) */
-.pk-nav-tel,body .nav-tel{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border-radius:10px;background:linear-gradient(135deg,#1E3A8A,#0F1E3C) !important;border:0 !important;color:#fff !important;font:800 .95rem/1 'Inter',system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;text-decoration:none;box-shadow:0 6px 16px rgba(15,30,60,.25)}
+.pk-nav-tel,body .nav-tel{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:0 14px;border-radius:10px;background:rgba(46,70,112,.74) !important;-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);border:1px solid rgba(255,255,255,.22) !important;color:#fff !important;font:800 .95rem/1 'Inter',system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap;text-decoration:none;box-shadow:0 6px 16px rgba(46,70,112,.22)}
 .pk-nav-tel svg,body .nav-tel svg{width:16px;height:16px;flex:none;stroke:#fff;color:#fff}
 body .nav-tel span{display:inline !important}
 @media(max-width:520px){.pk-nav-tel,body .nav-tel{font-size:.84rem;padding:0 11px;gap:6px;min-height:40px}}
@@ -757,7 +757,7 @@ _fh_link = '<a href="/landing/laminat-parke.html">Laminat Parke</a>' + "".join(
 _fh_yol = D.PARKE_FIYAT_URL.lstrip("/")
 _fh = sayfa(_fh_yol, "Laminat Parke Fiyat Hesapla — %s" % F["ad"],
             "Laminat parke montajı, söküm, süpürgelik, şilte ve ek işler için size özel net fiyatı hesaplayın, teklifinizi WhatsApp'tan gönderin.",
-            FH.govde(F["wa"], IKON_WA, _fh_link, F["tel"], F["tel_kisa"], IKON_TEL, LOGO), None, wa_metin="Merhaba, laminat parke fiyatı hakkında bilgi almak istiyorum.", uyari=None, noindex=True, bar=False)
+            FH.govde(F["wa"], IKON_WA, _fh_link, F["tel"], F["tel_kisa"], IKON_TEL, LOGO, D.OLCUM["sb"], D.OLCUM["sb_key"]), None, wa_metin="Merhaba, laminat parke fiyatı hakkında bilgi almak istiyorum.", uyari=None, noindex=True, bar=False)
 _fh = _fh.replace(SITE + "/og-image.jpg", SITE + "/assets/parke/parke-og.jpg").replace("<body data-gt-wa=", '<body data-gt-etiket="Ücretsiz Keşif" data-gt-wa=', 1)
 yaz(_fh_yol, _fh)
 
