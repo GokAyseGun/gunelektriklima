@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""Parke sayfalarının İngilizcesini Türkçe HTML'den üretir.
+"""Branş sayfalarının İngilizcesini Türkçe HTML'den üretir.
 
 Türkçe sayfa (pk_tema uygulanmış hâli) metin metin dolaşılır; görünür metinler, seçili nitelikler,
-JSON-LD, satır içi JS dizgileri ve WhatsApp bağlantı metinleri sözlükten (parke_en_sozluk.SOZ) çevrilir.
+JSON-LD, satır içi JS dizgileri ve WhatsApp bağlantı metinleri sözlükten (en_sozluk.SOZ) çevrilir.
 Bölge sayfalarında bölge adı kalıba çevrilerek ({ad}, {de}, {ye}, {nin}, {sure}) tek çeviriyle dört sayfa karşılanır.
 Sözlükte bulunmayan metinler 'eksik' listesinde döner; derleme bunları uyarı olarak yazar.
 """

@@ -412,10 +412,11 @@ body.pk-tema h1,body.pk-tema h2,body.pk-tema h3,body.pk-tema .hero-h1,body.pk-te
 body.pk-tema .sec-h2{font-size:clamp(1.7rem,6.2vw,2.6rem);line-height:1.1}
 body.pk-tema .hero-h1{line-height:1.02}
 body.pk-tema .hero-badge{letter-spacing:.07em}
-body.pk-tema .gt-bar,body.pk-tema .fh-bar{background-image:url(/assets/parke/doku.webp) !important;background-size:1200px 200px !important;background-position:center !important}
-body.pk-tema .fh-toplam{background:rgba(%(c)s,.66) url(/assets/parke/doku.webp) center/1200px 200px !important}
-body.pk-tema .fh-ara-btn:not(.fh-bizi){background:rgba(%(c)s,.72) url(/assets/parke/doku.webp) center/1200px 200px}
-body.pk-tema #s-hero div:has(>.pk-fiyat-btn)>.bcy,body.pk-tema .pk-btns>.btn-tel{background:rgba(%(c)s,.92) url(/assets/parke/doku.webp) center/1200px 200px !important;box-shadow:0 10px 24px rgba(%(c)s,.3) !important}
+body.bt-parke .gt-bar,body.bt-parke .fh-bar{background-image:url(/assets/parke/doku.webp) !important;background-size:1200px 200px !important;background-position:center !important}
+body.bt-parke .fh-toplam{background:rgba(%(c)s,.66) url(/assets/parke/doku.webp) center/1200px 200px !important}
+body.bt-parke .fh-ara-btn:not(.fh-bizi){background:rgba(%(c)s,.72) url(/assets/parke/doku.webp) center/1200px 200px}
+body.pk-tema #s-hero .bcy,body.pk-tema .pk-btns>.btn-tel,body.pk-tema .hero .cta-group .btn-tel{background:var(--bt-d) !important;border-color:transparent !important;color:var(--bt-dy) !important;box-shadow:0 10px 24px rgba(var(--bt-c),.28) !important}
+body.pk-tema #s-hero .bcy svg,body.pk-tema .hero .cta-group .btn-tel svg{stroke:currentColor}
 body.pk-tema nav .nav-logo{font-size:1.25rem;gap:7px;font-weight:800;letter-spacing:-.02em}
 body.pk-tema nav .nav-logo svg,body.pk-tema nav .nav-logo .nb{width:20px;height:27px}
 body.pk-tema .pk-nav-tel,body.pk-tema .nav-tel{font-size:.86rem !important;gap:5px !important;padding:0 2px !important}
@@ -444,27 +445,26 @@ PK_EKSIK = []
 PK_KAYIT = {}
 
 
-def pk_link_harita():
+def en_link_harita():
     harita = {"/": "/index-en.html", "/landing/villa-bakim-paketi.html": "/landing/villa-maintenance-package-en.html"}
     for ad in os.listdir(os.path.join(KOK, "landing")):
         if ad.endswith("-en.html") and os.path.exists(os.path.join(KOK, "landing", ad.replace("-en.html", ".html"))):
             harita["/landing/" + ad.replace("-en.html", ".html")] = "/landing/" + ad
-    for yol in ["landing/laminat-parke.html", D.PARKE_FIYAT_URL.lstrip("/")] + ["landing/" + D.DOSYA["parke"] % bk for bk in D.BOLGE]:
+    for yol in ["landing/" + g for g in D.GENEL.values()] + [D.PARKE_FIYAT_URL.lstrip("/")] + ["landing/" + D.DOSYA[t] % bk for t in D.TUR for bk in D.BOLGE]:
         harita["/" + yol] = "/" + PK_EN_YOL(yol)
     return harita
 
 
-def pk_en(tr_yol, h, bolge=None):
-    """Türkçe parke sayfasından İngilizcesini üretip yazar."""
-    import parke_en as PE
-    import importlib
-    import parke_en_sozluk as PS
+def en_uret(tr_yol, h, bolge=None):
+    """Türkçe branş sayfasından İngilizcesini üretip yazar."""
+    import en_ceviri as PE
+    import en_sozluk as PS
     en_yol = PK_EN_YOL(tr_yol)
     fy = "/" + D.PARKE_FIYAT_URL.lstrip("/")
     tr_bant = pk_bant(fy, AYLAR_TR, "İndirimleri") if 'class="pk-bant"' in h else ""
     en_bant = pk_bant(PK_EN_YOL(fy), AYLAR_EN, "Deals") if tr_bant else ""
     kayit = {} if os.environ.get("PK_CIKAR") else None
-    h2, eksik = PE.ingilizce(h, PS.SOZ, tr_yol, en_yol, SITE, pk_link_harita(), bolge, D.BOLGE.get(bolge), tr_bant, en_bant, kayit=kayit)
+    h2, eksik = PE.ingilizce(h, PS.SOZ, tr_yol, en_yol, SITE, en_link_harita(), bolge, D.BOLGE.get(bolge), tr_bant, en_bant, kayit=kayit)
     if kayit is not None:
         PK_KAYIT[en_yol] = {k: sorted(v) for k, v in kayit.items()}
         return
@@ -475,18 +475,50 @@ def pk_en(tr_yol, h, bolge=None):
     yaz(en_yol, h2)
 
 
-def pk_tema(h, bant=True):
-    """Parke sayfalarına tema uygular: font dosyaları kalkar, mavi → ceviz, doku ve indirim bandı."""
+# Branş renkleri: mavi tonların yerine geçecek değerler.
+# metin: telefon, vurgu yazısı, h1 2. satır · bar: alt şerit (rgba) · d/dy: arama düğmesi zemini ve yazısı
+BT = {
+    "parke": {"metin": "#5A3A28", "bar": CEVIZ, "b72": "96,66,48",
+              "esle": [("#1E40AF", "#5A3A28"), ("#1D4ED8", "#7A4B2C"), ("#3B82F6", "#B4733F"), ("#2563EB", "#8B5A35"), ("#1E3A8A", "#4A2F21"),
+                       ("30,64,175", "90,58,40"), ("29,78,216", "122,75,44"), ("59,130,246", "180,115,63"), ("37,99,235", "139,90,53")],
+              "d": "rgba(62,42,31,.92) url(/assets/parke/doku.webp) center/1200px 200px", "dy": "#fff", "c": CEVIZ},
+    "elektrik": {"metin": "#2D6F8C", "bar": "38,94,119", "b72": "61,130,160",
+                 "esle": [("#1E40AF", "#2D6F8C"), ("#1D4ED8", "#2A6C88"), ("#3B82F6", "#6FA9C2"), ("#2563EB", "#347C9C"), ("#1E3A8A", "#22566D"),
+                          ("30,64,175", "45,111,140"), ("29,78,216", "42,108,136"), ("59,130,246", "111,169,194"), ("37,99,235", "52,124,156")],
+                 "d": "rgba(45,111,140,.94)", "dy": "#fff", "c": "45,111,140"},
+    "klima": {"metin": "#2C78A0", "bar": "120,185,215", "b72": "120,185,215",
+              "esle": [("#1E40AF", "#2C78A0"), ("#1D4ED8", "#2A77A0"), ("#3B82F6", "#5AA3CB"), ("#2563EB", "#3A8BB6"), ("#1E3A8A", "#1F5A78"),
+                       ("30,64,175", "44,120,160"), ("29,78,216", "42,119,160"), ("59,130,246", "90,163,203"), ("37,99,235", "58,139,182")],
+              "d": "#9FD3EC", "dy": "#0F3A50", "c": "58,139,182"},
+    "uydu": {"metin": "#2B3A6B", "bar": "36,48,90", "b72": "70,86,140",
+             "esle": [("#1E40AF", "#2B3A6B"), ("#1D4ED8", "#3B4F8F"), ("#3B82F6", "#7484B8"), ("#2563EB", "#34467F"), ("#1E3A8A", "#1F2A50"),
+                      ("30,64,175", "43,58,107"), ("29,78,216", "59,79,143"), ("59,130,246", "116,132,184"), ("37,99,235", "52,70,127")],
+             "d": "rgba(43,58,107,.94)", "dy": "#fff", "c": "43,58,107"},
+    "guvenlik": {"metin": "#9C4A35", "bar": "130,60,43", "b72": "176,104,84",
+                 "esle": [("#1E40AF", "#9C4A35"), ("#1D4ED8", "#A4513A"), ("#3B82F6", "#D08A72"), ("#2563EB", "#A65039"), ("#1E3A8A", "#7A3828"),
+                          ("30,64,175", "156,74,53"), ("29,78,216", "164,81,58"), ("59,130,246", "208,138,114"), ("37,99,235", "166,80,57")],
+                 "d": "rgba(156,74,53,.94)", "dy": "#fff", "c": "156,74,53"},
+    "montaj": {"metin": "#3B4249", "bar": "52,58,64", "b72": "96,104,112",
+               "esle": [("#1E40AF", "#3B4249"), ("#1D4ED8", "#525B64"), ("#3B82F6", "#8A949E"), ("#2563EB", "#4A525A"), ("#1E3A8A", "#2B3035"),
+                        ("30,64,175", "59,66,73"), ("29,78,216", "82,91,100"), ("59,130,246", "138,148,158"), ("37,99,235", "74,82,90")],
+               "d": "rgba(59,66,73,.94)", "dy": "#fff", "c": "59,66,73"},
+}
+
+
+def brans_tema(h, k, bant=None):
+    """Branş sayfalarına tema uygular: font dosyaları kalkar, mavi → branş rengi; parkede doku ve indirim bandı."""
+    T = BT[k]
+    if bant is None:
+        bant = k == "parke"
     h = re.sub(r"@font-face\{[^}]*\}", "", h)
     h = re.sub(r'<link rel="preload" href="/fonts/[^"]+" as="font"[^>]*>\n?', "", h)
     h = re.sub(r"'(?:Inter|Barlow Condensed)',\s*", "", h)
     h = h.replace("Inter,system-ui", "system-ui").replace("Inter,Arial", "system-ui,Arial")
-    h = h.replace("47,90,168", CEVIZ).replace("72,112,184", "96,66,48").replace("#2F5AA8", "#5A3A28")
-    for mavi, ceviz in (("#1E40AF", "#5A3A28"), ("#1D4ED8", "#7A4B2C"), ("#3B82F6", "#B4733F"), ("#2563EB", "#8B5A35"), ("#1E3A8A", "#4A2F21"),
-                        ("30,64,175", "90,58,40"), ("29,78,216", "122,75,44"), ("59,130,246", "180,115,63"), ("37,99,235", "139,90,53")):
-        h = h.replace(mavi, ceviz)
-    h = h.replace("</head>", "<style>%s</style>\n</head>" % PK_TEMA_CSS, 1)
-    h = h.replace("<body ", '<body class="pk-tema" ', 1)
+    h = h.replace("47,90,168", T["bar"]).replace("72,112,184", T["b72"]).replace("#2F5AA8", T["metin"])
+    for mavi, yeni in T["esle"]:
+        h = h.replace(mavi, yeni)
+    h = h.replace("</head>", "<style>%s body.pk-tema{--bt-c:%s;--bt-d:%s;--bt-dy:%s}</style>\n</head>" % (PK_TEMA_CSS, T["c"], T["d"], T["dy"]), 1)
+    h = h.replace("<body ", '<body class="pk-tema bt-%s" ' % k, 1)
     # kapalı menü odak almasın (erişilebilirlik)
     h = h.replace('<div class="nav-drawer" id="navDrawer" aria-hidden="true">', '<div class="nav-drawer" id="navDrawer" aria-hidden="true" inert>', 1)
     h = h.replace("drawer.setAttribute('aria-hidden', String(!menuOpen));", "drawer.setAttribute('aria-hidden', String(!menuOpen));drawer.inert=!menuOpen;")
@@ -596,15 +628,14 @@ for tur_k, tur in D.TUR.items():
                      {"@type": "ListItem", "position": 1, "name": "Ana Sayfa", "item": SITE + "/"},
                      {"@type": "ListItem", "position": 2, "name": D.GENEL_AD[tur_k], "item": SITE + "/landing/" + GENEL[tur_k]},
                      {"@type": "ListItem", "position": 3, "name": ad, "item": SITE + "/" + yol}]}]
-        en_var = os.path.exists(os.path.join(KOK, en)) or pk
+        en_var = True
         html_ = sayfa(yol, title, desc, govde, graph, en=en if en_var else None, wa_metin=wa_m, uyari=tur.get("uyari", tur_k))
+        html_ = brans_tema(html_, tur_k)
         if pk:
-            html_ = pk_tema(html_)
             html_ = html_.replace(SITE + "/og-image.jpg", SITE + "/assets/parke/parke-og.jpg").replace("ortalama ulaşım süremiz. 7/24 arayabilirsiniz.", "ortalama ulaşım süremiz. Keşif randevusu için arayabilirsiniz.").replace("<body data-gt-wa=", '<body data-gt-etiket="Ücretsiz Keşif" data-gt-wa=', 1)
         yaz(yol, html_)
-        if pk:
-            pk_en(yol, html_, b_k)
-        URETILEN.append((yol, en if (en_var or pk) else None, "0.8"))
+        en_uret(yol, html_, b_k)
+        URETILEN.append((yol, en, "0.8"))
 
 # ── Branş genel siteleri (eski ana sayfanın tek branşlı hâli) ─────────────
 BRANS_SABLON = oku("_build/templates/brans.html")
@@ -857,9 +888,9 @@ _fh = sayfa(_fh_yol, "Laminat Parke Fiyat Hesapla — %s" % F["ad"],
             "Laminat parke montajı, söküm, süpürgelik, şilte ve ek işler için size özel net fiyatı hesaplayın, teklifinizi WhatsApp'tan gönderin.",
             FH.govde(F["wa"], IKON_WA, _fh_link, F["tel"], F["tel_kisa"], IKON_TEL, LOGO, D.OLCUM["sb"], D.OLCUM["sb_key"]), None, en=PK_EN_YOL(_fh_yol), wa_metin="Merhaba, laminat parke fiyatı hakkında bilgi almak istiyorum.", uyari=None, noindex=True, bar=False)
 _fh = _fh.replace(SITE + "/og-image.jpg", SITE + "/assets/parke/parke-og.jpg").replace("<body data-gt-wa=", '<body data-gt-etiket="Ücretsiz Keşif" data-gt-wa=', 1)
-_fh = pk_tema(_fh, bant=False)
+_fh = brans_tema(_fh, "parke", bant=False)
 yaz(_fh_yol, _fh)
-pk_en(_fh_yol, _fh)
+en_uret(_fh_yol, _fh)
 
 # ── Şablondan üretilen sayfalar: ana sayfa, villa, teklif onayı ───────────
 def doldur(s):
@@ -887,13 +918,11 @@ def doldur(s):
 for sablon, hedef in (("villa-bakim-paketi.html", "landing/villa-bakim-paketi.html"), ("onay.html", "onay.html")):
     yaz(hedef, doldur(oku("_build/templates/" + sablon)))
 
+GENEL_TERS = {"landing/" + v: k for k, v in GENEL.items()}
 for yol, h in BRANS_URET:
-    h = doldur(h)
-    if "laminat-parke" in yol:
-        h = pk_tema(h)
+    h = brans_tema(doldur(h), GENEL_TERS[yol])
     yaz(yol, h)
-    if "laminat-parke" in yol:
-        pk_en(yol, h)
+    en_uret(yol, h)
 
 # ── Ortak dosyalar, site haritası, robots ─────────────────────────────────
 yaz("assets/site.css", SITE_CSS)
@@ -938,9 +967,9 @@ Disallow: /
 """ % SITE)
 if PK_KAYIT:
     json.dump(PK_KAYIT, open("/tmp/pk_kayit.json", "w"), ensure_ascii=False, indent=0)
-    print("Parke EN metinleri çıkarıldı:", sum(len(v) for v in PK_KAYIT.values()))
+    print("EN metinleri çıkarıldı:", sum(len(v) for v in PK_KAYIT.values()))
 if PK_EKSIK:
     with open("/tmp/pk_eksik.txt", "w") as f_:
         f_.write("\n".join("%s\t%s\t%s" % x for x in PK_EKSIK))
-    print("UYARI: parke EN sözlüğünde eksik metin:", len(PK_EKSIK), "(/tmp/pk_eksik.txt)")
+    print("UYARI: EN sözlüğünde eksik metin:", len(PK_EKSIK), "(/tmp/pk_eksik.txt)")
 print("Bitti. Sürüm:", V)
