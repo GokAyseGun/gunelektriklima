@@ -510,6 +510,37 @@ BT = {
 }
 
 
+# Site ölçümü: ziyaret, süre ve arama / WhatsApp / Fiyat Hesapla / form tıklamaları → Supabase web_olay() → ERP Reklam › Site Trafiği.
+# Kişisel veri yok: yalnızca sekme kapanınca silinen rastgele oturum numarası. Botlar ve ?ben=1 ile işaretlenen cihazlar sayılmaz.
+OLC_JS = (
+    "(function(){try{var U='%(sb)s/rest/v1/rpc/web_olay',K='%(key)s',L=location,S=sessionStorage,N=navigator;"
+    "var m=/[?&]ben=([01])/.exec(L.search);if(m)localStorage.setItem('gt-ben',m[1]);"
+    "if(localStorage.getItem('gt-ben')==='1'||N.webdriver||/bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit/i.test(N.userAgent))return;"
+    "var o=S.getItem('gt-fh-o');if(!o){o=Date.now().toString(36)+Math.random().toString(36).slice(2,10);S.setItem('gt-fh-o',o)}"
+    "if(/[?&](gclid|gbraid|wbraid)=|utm_medium=(cpc|ppc|paid)/.test(L.search))S.setItem('gt_reklam','1');"
+    "var k=S.getItem('gt-k'),rf=S.getItem('gt-kr')||'';if(!k){var h='';try{h=document.referrer?new URL(document.referrer).hostname:''}catch(e){}"
+    "k=/(^|\\.)google\\./.test(h)?'google':(!h||/gunelektrikklima/.test(h))?'dogrudan':'diger';if(k==='diger'){rf=h.replace(/^www\\./,'');S.setItem('gt-kr',rf)}S.setItem('gt-k',k)}"
+    "if(S.getItem('gt_reklam')==='1')k='reklam';"
+    "var s=L.pathname.replace(/^\\//,''),c=/Mobi|Android|iPhone|iPad/i.test(N.userAgent)?'mobil':'masaustu';"
+    "function g(t,x){var b={tur:t,oturum:o,sayfa:s,kaynak:k,ref:rf,cihaz:c};for(var i in x)b[i]=x[i];"
+    "try{fetch(U,{method:'POST',keepalive:true,headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({p:b})}).catch(function(){})}catch(e){}}"
+    "var gor=0,son=Date.now(),acik=document.visibilityState!=='hidden';"
+    "document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){if(acik){gor+=Date.now()-son;acik=false}g('sure',{sure:Math.round(gor/1000)})}else{acik=true;son=Date.now()}});"
+    "function bas(){setTimeout(function(){g('giris')},800)}if(document.readyState==='complete')bas();else addEventListener('load',bas);"
+    "document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a');if(!a)return;var h=a.getAttribute('href')||'',t='';"
+    "if(/^tel:/.test(h))t='tel';else if(/wa\\.me|api\\.whatsapp|whatsapp:/.test(h))t='wa';else if(/laminat-parke-fiyat/.test(h)&&!/laminat-parke-fiyat/.test(s))t='fiyat';if(!t)return;"
+    "var z=a.closest('.gt-bar,.fh-bar')?'bar':a.closest('nav,header,.nav-drawer')?'menu':a.closest('#s-hero,.hero,.fh-hero')?'hero':a.closest('footer')?'alt':'sayfa';g(t,{konum:z})},true);"
+    "document.addEventListener('submit',function(){g('form',{konum:'form'})},true)"
+    "}catch(e){}})();"
+) % {"sb": D.OLCUM["sb"], "key": D.OLCUM["sb_key"]}
+
+
+def olc_ekle(h):
+    """Ölçüm kodunu sayfanın sonuna ekler (varsa yeniler)."""
+    h = re.sub(r'<script id="gt-olc">.*?</script>\n?', "", h, flags=re.S)
+    return h.replace("</body>", '<script id="gt-olc">%s</script>\n</body>' % OLC_JS, 1)
+
+
 def brans_tema(h, k, bant=None):
     """Branş sayfalarına tema uygular: font dosyaları kalkar, mavi → branş rengi; parkede doku ve indirim bandı."""
     T = BT[k]
@@ -524,6 +555,7 @@ def brans_tema(h, k, bant=None):
         h = h.replace(mavi, yeni)
     h = h.replace("</head>", "<style>%s body.pk-tema{--bt-c:%s;--bt-d:%s;--bt-dy:%s}</style>\n</head>" % (PK_TEMA_CSS, T["c"], T["d"], T["dy"]), 1)
     h = h.replace("<body ", '<body class="pk-tema bt-%s" ' % k, 1)
+    h = olc_ekle(h)
     # kapalı menü odak almasın (erişilebilirlik)
     h = h.replace('<div class="nav-drawer" id="navDrawer" aria-hidden="true">', '<div class="nav-drawer" id="navDrawer" aria-hidden="true" inert>', 1)
     h = h.replace("drawer.setAttribute('aria-hidden', String(!menuOpen));", "drawer.setAttribute('aria-hidden', String(!menuOpen));drawer.inert=!menuOpen;")
@@ -921,7 +953,10 @@ def doldur(s):
 
 # Ana sayfa (index.html) artık _build/ana/yap.py --yayin ile üretilir; eski şablon yalnızca branş sitelerinin kaynağıdır.
 for sablon, hedef in (("villa-bakim-paketi.html", "landing/villa-bakim-paketi.html"), ("onay.html", "onay.html")):
-    yaz(hedef, doldur(oku("_build/templates/" + sablon)))
+    _h = doldur(oku("_build/templates/" + sablon))
+    yaz(hedef, olc_ekle(_h) if "villa" in hedef else _h)
+# Villa İngilizcesi elle yazılmış sabit dosya: yalnızca ölçüm kodu eklenir/yenilenir
+yaz("landing/villa-maintenance-package-en.html", olc_ekle(oku("landing/villa-maintenance-package-en.html")))
 
 GENEL_TERS = {"landing/" + v: k for k, v in GENEL.items()}
 for yol, h in BRANS_URET:
