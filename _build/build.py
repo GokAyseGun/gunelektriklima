@@ -541,6 +541,15 @@ def olc_ekle(h):
     return h.replace("</body>", '<script id="gt-olc">%s</script>\n</body>' % OLC_JS, 1)
 
 
+# WhatsApp düğmelerinin hazır mesajı: branş ana sayfasında yalnız branş, bölge sayfasında bölge + branş
+WA_AD = {"elektrik": "Elektrik", "klima": "Klima", "uydu": "Uydu ve Çanak Anten", "guvenlik": "Güvenlik Kamerası ve Alarm",
+         "montaj": "Montaj", "parke": "Laminat Parke"}
+
+
+def wa_metin(k, bolge_ad=None):
+    return "Merhaba, %s%s hizmeti ile ilgili bilgi almak istiyorum." % ((bolge_ad + " ") if bolge_ad else "", WA_AD[k])
+
+
 def brans_tema(h, k, bant=None):
     """Branş sayfalarına tema uygular: font dosyaları kalkar, mavi → branş rengi; parkede doku ve indirim bandı."""
     T = BT[k]
@@ -617,7 +626,7 @@ for tur_k, tur in D.TUR.items():
         else:
             title = "%s | %s — %s" % (ad, tur["title_ek"], F["ad"])
         desc = tur["ozet"].format(de=b["de"]) + " %s %s içinde." % (b["ye"], b["sure"])
-        wa_m = tur["wa"].format(ad=b["ad"]) if tur.get("wa") else "Merhaba, %s için bilgi almak istiyorum." % ad
+        wa_m = wa_metin(tur_k, b["ad"])
         pk = tur_k == "parke"
         sorular = sss_coz(D.SSS[tur_k], b_k)
         baglar = [("%s %s" % (b["ad"], D.TUR[t]["baslik"]), "/landing/" + DOSYA[t] % b_k) for t in D.TUR if t != tur_k]
@@ -785,7 +794,7 @@ for k, B in BV.BRANS.items():
     ad_genel = D.GENEL_AD[k]
     pk = k == "parke"
     sorular = sss_coz(D.SSS[k]) + sss_coz(["sure_genel"] if pk else ["sure_genel", "saat"])
-    wa_m = B["wa"]
+    wa_m = wa_metin(k)
     en = B["en"]
     if en:
         hreflang = ('<link rel="alternate" hreflang="tr" href="%s"/>\n<link rel="alternate" hreflang="en" href="%s/%s"/>\n'
@@ -923,7 +932,7 @@ _fh_link = '<a href="/landing/laminat-parke.html">Laminat Parke</a>' + "".join(
 _fh_yol = D.PARKE_FIYAT_URL.lstrip("/")
 _fh = sayfa(_fh_yol, "Laminat Parke Fiyat Hesapla — %s" % F["ad"],
             "Laminat parke montajı, söküm, süpürgelik, şilte ve ek işler için size özel net fiyatı hesaplayın, teklifinizi WhatsApp'tan gönderin.",
-            FH.govde(F["wa"], IKON_WA, _fh_link, F["tel"], F["tel_kisa"], IKON_TEL, LOGO, D.OLCUM["sb"], D.OLCUM["sb_key"]), None, en=PK_EN_YOL(_fh_yol), wa_metin="Merhaba, laminat parke fiyatı hakkında bilgi almak istiyorum.", uyari=None, noindex=True, bar=False)
+            FH.govde(F["wa"], IKON_WA, _fh_link, F["tel"], F["tel_kisa"], IKON_TEL, LOGO, D.OLCUM["sb"], D.OLCUM["sb_key"]), None, en=PK_EN_YOL(_fh_yol), wa_metin=wa_metin("parke"), uyari=None, noindex=True, bar=False)
 _fh = _fh.replace(SITE + "/og-image.jpg", SITE + "/assets/parke/parke-og.jpg").replace("<body data-gt-wa=", '<body data-gt-etiket="Ücretsiz Keşif" data-gt-wa=', 1)
 _fh = brans_tema(_fh, "parke", bant=False)
 yaz(_fh_yol, _fh)
